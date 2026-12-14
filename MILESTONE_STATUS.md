@@ -28,7 +28,7 @@ only and do not claim historical dates.
 | M2 implementation | 2026-11-30 (M2 ZIP + `M2_REPORT.md` timestamps) | |
 | M3 implementation | 2026-11-30 (M3 ZIP + `M3_REPORT.md`) | |
 | M4 implementation + VS1 | 2026-11-30 (M4 ZIP + `M4_REPORT.md` + VS1 asset timestamps) | |
-| M5 | Unknown | Implementation environment not accessible; see recovery notice |
+| M5 | 2026-12-06 (archive member timestamp) | Archive timestamp only; not asserted as independently verified completion date. Source and demo recovered later from Library |
 | Repository establishment | 2026-12-14 | This repository; verification runs recorded in VERIFICATION_REPORT |
 
 ## Honesty notes
