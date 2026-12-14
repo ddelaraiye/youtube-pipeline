@@ -29,8 +29,10 @@
   `UNPACK.zip` → `Youtube-Pipeline.zip` nested archive chain. Its SHA-256,
   independent demo/test results and host-compatibility findings are recorded
   in `docs/source-record/M5_RECOVERY_NOTICE.md`.
-- **Next task:** map the recovered M5 QA/review/revision/approval capabilities
-  onto M4's existing registries, persistence and render identity. The M5
+- **Capability map complete:** the recovered QA/review/revision/approval
+  source is mapped to M4's existing registries, persistence and render
+  identity in `docs/source-record/M5_RECOVERY_NOTICE.md`.
+- **Next step:** owner review/authorization of the integration plan. The M5
   reconstructed host and migration 001 must not be merged. No integration
   has started.
 
