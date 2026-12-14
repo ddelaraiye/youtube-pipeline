@@ -108,16 +108,17 @@ network services needed. Rendering 60 s @ 12 fps ultrafast took seconds on
 
 See `docs/TECHNICAL_AUDIT.md` (A-01…A-06, R-01…R-04). Headlines:
 requirements.txt misses `pillow` (A-01); canonical README predates M4
-(A-02); M5 source missing (A-03); binary evidence not committed (A-04);
+(A-02); M5 source recovered but not integrated (A-03); binary evidence not committed (A-04);
 byte-level render determinism not achieved (A-05, accepted by design);
 single-process synchronous rendering (A-06, acceptable at sandbox scale).
 
 ## 7. Next engineering tasks (in order)
 
-1. **Recover M5 source** (unblocks YTP-D01) — owner action, see
-   `M5_RECOVERY_NOTICE.md`.
-2. **Fix A-01** (add `pillow` to requirements/pyproject as approved task).
-3. **Plan the controlled M5→M4 integration** per YTP-D01: capability map,
+1. **Complete A-01 verification** on a clean environment: install the
+   documented dependencies, run the full 202-test M4 suite and the VS1 demo.
+   The dependency correction is staged separately; do not close A-01 before
+   a clean-install test run.
+2. **Plan the controlled M5→M4 integration** per YTP-D01: capability map,
    reuse M4 persistence/render registry, integration tests proving
    review → revise → invalidate → approve-against-checksum → tamper
    rejection on a REAL M4 render. Planning only — integration itself needs
