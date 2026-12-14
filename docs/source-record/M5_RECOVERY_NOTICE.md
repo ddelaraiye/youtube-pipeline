@@ -97,7 +97,78 @@ be adapted to M4's existing `RenderRegistry`, `AssetsRepo`, jobs,
 manifests, storage and event contracts. Any new schema must be an additive
 M4 migration, designed against the canonical M4 tables.
 
-## 5. Current decision and next work
+## 5. Capability map for the canonical M4 application
+
+| M5 capability/source | Canonical M4 integration point | Treatment |
+|---|---|---|
+| QA engine: `app/services/qa_engine.py` | M4 `RenderRegistry`, `AssetsRepo`, `TimelineRegistry`, `media/inspection.py`, `media/audio.py`, `media/subtitles.py` | Adapt checks to M4 render/asset records. Reuse FFprobe, audio and subtitle primitives; do not import M5's host media or render engine. |
+| QA policies/reports/findings: `app/repos/qa.py` | New additive M4 schema and QA service/repository | Add policy versioning, immutable report snapshots, immutable finding evidence and forward-only finding resolution. |
+| Editorial reviews/notes: `app/services/review_service.py`, `app/repos/reviews.py` | New review records bound to M4 `render_id`, `output_sha256` and `render_identity` | Preserve immutable history and exact-render binding. |
+| Revision lifecycle: `app/services/revision_service.py`, `app/repos/revisions.py` | M4 `AssetsRepo`, `ManifestsRepo`, `TimelineRegistry`, `classify_invalidation()` | M5 revision records track work; M4 remains responsible for creating new asset/manifest/timeline/render versions. Never overwrite a completed render or source asset. |
+| Approval lifecycle: `app/services/approval_service.py`, `app/repos/approvals.py` | M4 `RenderRegistry`, M4 event log and new approval records | Bind approval to render id + render identity + output checksum + manifest/timeline versions + QA report checksum. Re-hash the actual output file at consumption. |
+| Idempotency/audit | M4 `Operations`, `operation_records`, `events`, `record_event()` | Reuse M4's operation keys and append-only event log; do not add M5's second idempotency/event store. |
+| Job state | M4 `JobsRepo` and `statemachine.py` | Required states already exist: QA, REVIEW_REQUIRED, REVISION_REQUIRED, APPROVED and APPROVAL_VERIFIED. No parallel state machine or direct state writes. |
+| API | M4 FastAPI service/router conventions | Add QA/review/revision/approval endpoints using the existing error envelope and dependency injection. M5's actor-header role model remains demo-grade, not production IAM. |
+| Notion projection | M5 `app/services/notion_sync.py` | Keep as a non-authoritative projection boundary. The archived HTTP client is a stub; no live Notion API or credentials are implied. |
+
+### M0 v2.2 requirements missing from the recovered M5 archive
+
+The archive's QA engine has five technical categories and 34 checks, but a
+source scan found no implementation of these controlling M0 v2.2 additions.
+They must be included in the M4 integration rather than silently inherited
+as "complete":
+
+1. **Per-scene AI-content disclosure assessment**, applying the content-
+   conditional rule (realistic synthetic content discloses; clearly
+   unrealistic/stylised content generally does not; AI-generated music with
+   a main focus is assessed separately).
+2. **SynthID/provenance evidence**, recorded independently of the YouTube
+   disclosure setting.
+3. **Allowance-report check** in the QA report, using M4's existing
+   allowance ledger/usage records rather than an M5-specific accounting
+   store.
+
+### Integration invariants
+
+- A new render invalidates approvals only after a distinct render has
+  successfully completed and been registered. M4's `RenderRegistry.execute()`
+  is the central success boundary; do not invalidate on `prepare()` or a
+  failed render.
+- A reused render identity does not create a new approval target.
+- Approval consumption must resolve the exact M4 output path through
+  `RenderRegistry.output_path()`, recompute SHA-256 from file bytes, and
+  compare it with the approval's bound checksum and render identity.
+- QA reports and approvals are immutable evidence. Findings may only move
+  forward through the approved resolution workflow.
+- A revision is not complete merely because its status changed: the new
+  versioned assets/manifest/timeline and resulting M4 render must exist and
+  be linked to the revision.
+- M4 SQLite remains the only authoritative production database. No second
+  job, asset, manifest, render, event or idempotency authority is permitted.
+
+## 6. M5→M4 product milestone acceptance
+
+M5 integration is complete only when tests against a real M4 render prove:
+
+1. Technical QA runs and stores an immutable report bound to the exact
+   render identity and output checksum.
+2. Findings preserve measurements/evidence; blocking findings prevent
+   approval; accepted warnings require a recorded justification.
+3. Human reviews and scoped notes bind to the exact render and checksum.
+4. Revision records link review feedback to new M4 asset/manifest/timeline
+   versions and a distinct resulting render; original records remain intact.
+5. A new completed render invalidates prior approvals; approvals cannot
+   transfer across render IDs, render identities or checksums.
+6. A QA report from one render cannot approve another; unresolved blocking
+   findings/revisions prevent approval.
+7. Consumption-time checksum verification rejects tampered output bytes.
+8. Idempotency, append-only audit history and M1–M4 regression tests remain
+   green; Notion projection failure cannot break core operations.
+
+Out of scope: M6 YouTube publishing, live Notion integration, production
+OAuth/IAM, a new GUI, cloud rendering and paid provider services.
+
+## 7. Current decision and next work
 
 YTP-D01 remains in force: M4 is the only canonical application; M5
 contributes capabilities, not a second host or database. M6 remains out of
