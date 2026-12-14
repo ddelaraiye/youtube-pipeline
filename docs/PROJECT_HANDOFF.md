@@ -34,10 +34,11 @@ Controlling specification: M0 v2.2 (`docs/architecture/`,
   byte-identical preview assets. It is an animatic (stills + real audio mix
   + burned-in subtitles), not cinematic footage; all inputs are locally
   generated fixtures; rights are UNVERIFIED.
-- **M5 is NOT recovered and NOT integrated.** Its recorded results
-  (20/20 demo steps, 71/71 tests against a reconstructed host) are
-  directive-recorded claims — see `M5_RECOVERY_NOTICE.md`. Do not cite them
-  as verified.
+- **M5 source is recovered but NOT integrated.** The archive contains
+  QA, review, revision and approval services plus a reconstructed host.
+  The 20/20 demo was independently reproduced and all 71 tests passed in
+  module-wise runs. The reconstructed host is schema-incompatible with M4;
+  adapt capabilities only. See `M5_RECOVERY_NOTICE.md`.
 - **M6 (YouTube publishing) not started. M7 not started.**
 
 ## 3. Layered architecture (where to look)
