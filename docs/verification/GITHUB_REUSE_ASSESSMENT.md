@@ -104,7 +104,6 @@ Everything else — script drafting LLM, storyboard reasoning, identity-consiste
 | `FujiwaraChoki/MoneyPrinter` | REJECT (adoption) | MIT but strictly dominated by MoneyPrinterTurbo; paid `assemblyai` and unofficial TikTok TTS path |
 
 ---
-
 ## 3. Area-by-area assessment
 
 ### Area 1 — AI video production systems
