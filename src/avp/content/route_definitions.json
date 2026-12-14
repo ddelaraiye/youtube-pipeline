@@ -1,0 +1,53 @@
+{
+  "flow_assisted": {
+    "label": "Google Flow-assisted production",
+    "execution": "manual_assisted_import",
+    "provider_id": "flow",
+    "provider_operation": "generate_video",
+    "requires_capability_declaration": true,
+    "requires_asset_reference": false,
+    "paid_lane": false,
+    "notes": "Owner-assisted lane (VS-1 default). The system never drives a browser or calls Flow APIs; finished clips are imported as assets (Route A import arrives at M3). Assignment does NOT imply the provider is connected or authorized."
+  },
+  "provider_api": {
+    "label": "Official provider API",
+    "execution": "api_call",
+    "provider_id": null,
+    "provider_operation": null,
+    "requires_capability_declaration": true,
+    "requires_asset_reference": false,
+    "paid_lane": null,
+    "notes": "provider_id and operation come from the shot route_config. Both must be declared in the provider capability registry; production-ready additionally requires the lane to be CONNECTED (an adapter exists). No unofficial browser automation is ever a route."
+  },
+  "imported_media": {
+    "label": "Imported external media",
+    "execution": "import",
+    "provider_id": null,
+    "provider_operation": null,
+    "requires_capability_declaration": false,
+    "requires_asset_reference": true,
+    "paid_lane": false,
+    "notes": "Requires at least one asset reference whose source_type is external_import/flow_manual (licensed media carry license metadata per DATA_MODEL §9)."
+  },
+  "procedural": {
+    "label": "Procedural or manually created assets",
+    "execution": "procedural",
+    "provider_id": null,
+    "provider_operation": null,
+    "requires_capability_declaration": false,
+    "requires_asset_reference": false,
+    "requires_spec": true,
+    "paid_lane": false,
+    "notes": "Requires a procedural_spec in the shot route_config (or an attached asset). Covers motion graphics, slides, text cards, hand-made assets."
+  },
+  "deferred": {
+    "label": "Deferred route decision",
+    "execution": "deferred",
+    "provider_id": null,
+    "provider_operation": null,
+    "requires_capability_declaration": false,
+    "requires_asset_reference": false,
+    "paid_lane": false,
+    "notes": "Explicitly postpones the routing decision. Always assignable; a manifest containing deferred shots is never production-ready."
+  }
+}
