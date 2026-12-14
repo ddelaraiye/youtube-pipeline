@@ -38,9 +38,10 @@ only and do not claim historical dates.
 2. The 202/202 suite result is an establishment-sandbox reproduction
    (pinned versions, ffmpeg 7.1.5, Python 3.12.16) — a real reproduction,
    not merely a restatement of the M4 report.
-3. M5 numbers in the directive are preserved as recorded claims; they are
-   not treated as verified and never will be until the source is recovered
-   and re-run.
+3. M5 source has now been recovered. Its VS-1 demo was independently
+   reproduced at 20/20 steps, and its 71 tests passed in module-wise runs.
+   A single-process full-suite run did not complete in this environment;
+   see `docs/source-record/M5_RECOVERY_NOTICE.md` for exact scope.
 4. "Complete" for M1–M4 means the recorded exit criteria were met and the
    cumulative suite passes today; it does not assert production readiness,
    production IAM, verified media rights, or cloud-scale rendering.
