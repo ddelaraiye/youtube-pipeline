@@ -174,7 +174,8 @@ YTP-D01 remains in force: M4 is the only canonical application; M5
 contributes capabilities, not a second host or database. M6 remains out of
 scope.
 
-The source-recovery prerequisite is now satisfied. The next engineering
-task is a capability-by-capability M5→M4 integration map and test plan.
-No M5 code, migration, runtime dependency or API has been merged into M4
-during this recovery pass.
+The source-recovery prerequisite and capability map are now complete. The
+next step is owner review/authorization of this integration plan; implementation
+will then proceed in a separate, controlled M5→M4 change set. No M5 code,
+migration, runtime dependency or API has been merged into M4 during this
+recovery pass.
