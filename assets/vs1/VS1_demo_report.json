@@ -1,0 +1,47 @@
+{
+  "job_id": "job_bc528c3409ba440186f6853ee437ae1c",
+  "manifest": "man_33f9804ba7334fda95cf7c59d33e1178@1",
+  "manifest_validated": true,
+  "registered_inputs": {
+    "visual_assets": 4,
+    "narration_asset": "asset_005c65d97c4947d58c9aeaecea322429",
+    "music_asset": "asset_cff1dca56c914e7da2619997296870a4",
+    "rights": "locally generated fixtures; system_generated provenance; UNVERIFIED material is NOT claimed commercially cleared"
+  },
+  "subtitle_timing": {
+    "source": "muxed",
+    "verified": true
+  },
+  "render_1": {
+    "render_id": "rnd_06639ba6cd814a85a0a14ce965d2b918",
+    "status": "COMPLETED",
+    "identity": "c31fb61198324174",
+    "geometry": "1280x720 @ 12.0fps",
+    "duration_seconds": 60.0,
+    "sha256": "b3036397160522de",
+    "audio_mix": "narration + music (loudnorm -16 LUFS), no silence/clipping warnings",
+    "output_asset": "asset_b5173dc799764e528820b03bbd137f7e"
+  },
+  "previews": {
+    "frame_asset": "asset_398915a0bf9846a88446497567bf0036",
+    "preview_video_asset": "asset_a8a8599b75da4784b7c1a7b564587e50",
+    "source_render": "rnd_06639ba6cd814a85a0a14ce965d2b918"
+  },
+  "identity_rules": {
+    "identical_inputs_reuse": true,
+    "changed_settings_new_identity": true,
+    "invalidation": [
+      "RENDER_SETTINGS"
+    ],
+    "partial_render_supported": false,
+    "scoping": "M4 renders are full deterministic re-encodes; \"affected\" lists the creative kinds that changed so unrelated assets are NOT regenerated"
+  },
+  "deliverables": {
+    "video": "download/VS1_animatic_render.mp4",
+    "video_bytes": 371137,
+    "frame": "download/VS1_preview_frame.png",
+    "preview": "download/VS1_preview_320p.mp4",
+    "nature": "ANIMATIC (registered still images + real narration/music mix + burned-in subtitles) - NOT cinematic footage; playable in any standard player"
+  },
+  "workspace": "/tmp/avp_vs1_m4_x0a9a5uc"
+}
