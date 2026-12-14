@@ -97,7 +97,7 @@ def build_mock_script(payload: dict) -> dict:
         scenes.append({
             "scene_ref": f"sc_{i+1}",
             "narrative_purpose": beat,
-            "title": f"{beat.replace('_', ' ').Title()}",
+            "title": f"{beat.replace('_', ' ').title()}",
             "description": narration_text,
             "location": f"Environment {i+1} - {vr.get('style', 'profile style')}",
             "visual_direction": f"{vr.get('style', 'profile style')}; {vr.get('motion', 'profile motion')}",
