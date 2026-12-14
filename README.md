@@ -40,8 +40,7 @@ render-identity versioning, dependency invalidation and previews.
 ```bash
 python3 -m venv .venv && . .venv/bin/activate    # Python 3.12+ (3.12.16 verified)
 pip install -r requirements.txt                  # pinned versions; PyPI required
-pip install "pillow>=11,<12"                     # KNOWN GAP: needed by tests/media_fixtures.py, missing from requirements.txt (see TECHNICAL_AUDIT.md A-01)
-pip install -e .
+pip install -e .                                  # Pillow test dependency is included in requirements.txt
 python -m avp.bootstrap                          # init DB + storage + default allowance
 uvicorn avp.service.main:create_app --factory --port 8000   # 107 routes; GET /health
 pytest                                           # 202 passed (59 M1 + 43 M2 + 49 M3 + 51 M4)

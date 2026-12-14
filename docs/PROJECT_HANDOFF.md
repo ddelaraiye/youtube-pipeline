@@ -27,8 +27,9 @@ Controlling specification: M0 v2.2 (`docs/architecture/`,
 - **M1–M4 implemented in `src/avp/`** (cumulative, migrations 0001–0006).
   The full suite is **202 tests (59 M1 + 43 M2 + 49 M3 + 51 M4), all
   passing** — reproduced in the establishment sandbox (Python 3.12.16,
-  ffmpeg 7.1.5, SQLite 3.53.1). Defect A-01: `requirements.txt` omits
-  `pillow`, which `tests/media_fixtures.py` imports.
+  ffmpeg 7.1.5, SQLite 3.53.1). A-01's Pillow dependency declarations are
+  corrected on branch `fix/a-01-pillow-dependency`; a clean-install full
+  suite run is still required before closure.
 - **M4 VS1 demonstration reproduces.** `scripts/demo_vs1_render.py` runs
   end-to-end and produces the 60 s, 1280×720@12fps H.264/AAC animatic plus
   byte-identical preview assets. It is an animatic (stills + real audio mix
@@ -69,7 +70,8 @@ intelligence, 0005 creative layer, 0006 `render_timelines`, `renders`,
 See README "Setup and verification" block. Minimal loop:
 
 ```bash
-pip install -r requirements.txt && pip install "pillow>=11,<12" && pip install -e .
+pip install -r requirements.txt
+pip install -e ".[dev]"
 python -m avp.bootstrap
 uvicorn avp.service.main:create_app --factory --port 8000
 pytest
@@ -105,8 +107,9 @@ network services needed. Rendering 60 s @ 12 fps ultrafast took seconds on
 
 ## 6. Known defects and risks
 
-See `docs/TECHNICAL_AUDIT.md` (A-01…A-06, R-01…R-04). Headlines:
-requirements.txt misses `pillow` (A-01); canonical README predates M4
+See `docs/TECHNICAL_AUDIT.md` (A-01…A-06, R-01…R-04). A-01's missing
+Pillow declaration has been corrected on branch `fix/a-01-pillow-dependency`;
+clean-install verification remains pending. Other headlines: canonical README predates M4
 (A-02); M5 source missing (A-03); binary evidence not committed (A-04);
 byte-level render determinism not achieved (A-05, accepted by design);
 single-process synchronous rendering (A-06, acceptable at sandbox scale).
@@ -115,7 +118,9 @@ single-process synchronous rendering (A-06, acceptable at sandbox scale).
 
 1. **Recover M5 source** (unblocks YTP-D01) — owner action, see
    `M5_RECOVERY_NOTICE.md`.
-2. **Fix A-01** (add `pillow` to requirements/pyproject as approved task).
+2. **Complete A-01 verification** on a clean environment: install
+   `requirements.txt` (or `pip install -e ".[dev]"`), then run all 202
+   tests and the VS1 demo. Do not call it closed before that evidence exists.
 3. **Plan the controlled M5→M4 integration** per YTP-D01: capability map,
    reuse M4 persistence/render registry, integration tests proving
    review → revise → invalidate → approve-against-checksum → tamper

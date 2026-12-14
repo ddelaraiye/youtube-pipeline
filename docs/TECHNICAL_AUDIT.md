@@ -9,18 +9,17 @@ does not inherit its contents.
 
 ## A. Verified findings (this session, 2026-12-14)
 
-**A-01 — `requirements.txt` / `pyproject.toml` omit `pillow` (defect).**
-`tests/media_fixtures.py` line 15 does `from PIL import Image, ImageDraw`;
-`tests/m4_helpers.py` imports `media_fixtures`; consequently five M4 test
-modules fail collection (`test_audio_subtitles_m4.py`, `test_m4_api.py`,
-`test_media_inspection.py`, `test_render_engine.py`,
-`test_timeline_m4.py`) with `ModuleNotFoundError: No module named 'PIL'`
-when following `requirements.txt` alone. Verified: installing
-`pillow 11.3.0` into the environment (not committed — no repo file was
-changed) made the full 202-test suite pass. M4_REPORT §6 execution steps
-are therefore incomplete as written. Recommendation: add `pillow` to
-`requirements.txt` + `pyproject.toml` dev/test extras via an approved
-follow-up task (repository establishment did not modify application files).
+**A-01 — Pillow test dependency was omitted; declaration corrected on
+branch `fix/a-01-pillow-dependency` (clean-install verification pending).**
+`tests/media_fixtures.py` imports `PIL`; `tests/m4_helpers.py` imports
+`media_fixtures`; consequently five M4 test modules fail collection when
+Pillow is absent. The prior establishment run verified that installing
+Pillow 11.3.0 manually made the 202-test suite pass. The correction adds
+`pillow==11.3.0` to the pinned `requirements.txt` test dependencies and
+`Pillow>=11,<12` to the `dev` optional extra in `pyproject.toml`.
+Pillow remains test/fixture-only; it is not an application runtime
+dependency. The correction is not marked fully verified until a fresh
+environment installs the documented dependencies and runs the full suite.
 
 **A-02 — canonical `README.md` predates M4.** The README shipped inside the
 M4 ZIP (preserved verbatim at `docs/source-record/APP_README_M4.md`) still

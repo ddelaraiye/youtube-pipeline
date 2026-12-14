@@ -3,6 +3,16 @@
 All notable changes to the AI Video Production System. This file documents
 implementation milestones as delivered; no silent contract changes.
 
+## [Unreleased]
+
+### Fixed
+- **A-01 — Pillow test dependency declared.** Added the verified Pillow
+  11.3.0 pin to `requirements.txt` and the bounded Pillow 11.x dependency
+  to the `dev` optional extra in `pyproject.toml`. A clean-install test
+  run is still required before this correction is marked independently
+  verified. Pillow remains a test/fixture dependency, not an application
+  runtime dependency.
+
 ## [3.0.0] - M3 Characters & Creative Providers
 
 Implemented per the owner's M3 authorization brief on top of M1 + M2
