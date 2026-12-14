@@ -1,0 +1,46 @@
+# MILESTONE_STATUS.md
+
+Actual status of M0–M7 with evidence, per the controlling M0 v2.2 map
+(`docs/milestones/M0_REVIEW_PACKAGE.md`, `IMPLEMENTATION_ROADMAP.md`).
+Rule: a milestone is not marked complete merely because a report exists —
+each row states what was verified and what remains open. Dates are
+completion dates from evidence (file timestamps inside the implementation
+ZIPs and report contents); repository commits carry establishment dates
+only and do not claim historical dates.
+
+| Milestone | Scope (M0 v2.2) | Status | Evidence | Outstanding exit criteria |
+|---|---|---|---|---|
+| M0 | Architecture, requirements, milestone definition | **Complete** — closed by owner review | `M0_REVIEW_PACKAGE.md`, `M0_VERIFICATION_RECORD.md`, `M0_FINAL_CLOSURE_CHANGELOG.md` (all committed); controlling v2.2 docs committed under `docs/architecture/` | None recorded; v2.2 is the controlling baseline |
+| M1 | Production infrastructure: SQLite+WAL, state machine, asset registry, storage, FastAPI, embedded LangGraph, allowance guard, idempotency/recovery | **Complete** — 59 M1 tests; re-verified inside the 202-test suite on 2026-12-14 | `CHANGELOG.md` [1.0.0]; `scripts/demo_recovery.py`; suite run (VERIFICATION_REPORT V-03) | None open |
+| M2 | Content intelligence: ideas, profiles, versioned scripts, scene breakdown, routes, gated manifests | **Complete** — 43 M2 tests; re-verified in suite | `CHANGELOG.md` [2.0.0]; `M2_REPORT.md`; suite run | None open |
+| M3 | Characters & creative providers: character registry/versioning, references, voice profiles, generation-request lifecycle, rights/provenance | **Complete** — 49 M3 tests; re-verified in suite | `CHANGELOG.md` [3.0.0]; `M3_REPORT.md`; suite run | None open |
+| M4 | Media engineering & rendering: FFprobe inspection, timelines, audio mix, subtitles, FFmpeg render, render versioning, invalidation, previews | **Complete** — 51 M4 tests; suite reproduced 2026-12-14; **VS1 demo re-executed** producing a real playable animatic (1280×720@12fps, 60 s, H.264/AAC) with byte-identical previews | `M4_REPORT.md`; `scripts/demo_vs1_render.py`; `assets/vs1/README.md`; VERIFICATION_REPORT V-04/V-05 | Defect A-01 (`pillow` missing from requirements) recorded — fix via approved task, not silently |
+| M5 | QA, editorial review, revision, approval (capability/reference implementation per YTP-D01) | **Not integrated; source not recovered** | Directive-recorded claims only (20/20 demo steps, 71/71 tests against a reconstructed host) — `docs/source-record/M5_RECOVERY_NOTICE.md` | Recover M5 source; then plan + execute the YTP-D01 integration with integration tests proving review→revise→invalidate→approve-checksum→tamper-rejection on a real M4 render |
+| M6 | YouTube distribution | **Not started** | No source, no records | Explicitly out of scope until directed; YTP-D01 excludes it from the integration task |
+| M7 | Reliability, cost management, analytics, expansion | **Not started** | No source, no records | — |
+
+## Recorded completion dates (from evidence)
+
+| Milestone | Evidence-based date | Note |
+|---|---|---|
+| M0 closure | 2026-11-29 (v2.2 final closure changelog timestamp inside the M0 v2.2 ZIP) | Controlling baseline established |
+| M1 implementation | 2026-11-30 (file dates in M1 ZIP, 11:57–11:59 UTC offsets) | First implementation snapshot |
+| M2 implementation | 2026-11-30 (M2 ZIP + `M2_REPORT.md` timestamps) | |
+| M3 implementation | 2026-11-30 (M3 ZIP + `M3_REPORT.md`) | |
+| M4 implementation + VS1 | 2026-11-30 (M4 ZIP + `M4_REPORT.md` + VS1 asset timestamps) | |
+| M5 | Unknown | Implementation environment not accessible; see recovery notice |
+| Repository establishment | 2026-12-14 | This repository; verification runs recorded in VERIFICATION_REPORT |
+
+## Honesty notes
+
+1. The M4 output is an **animatic**, not cinematic footage; all creative
+   inputs are locally generated fixtures; rights are UNVERIFIED.
+2. The 202/202 suite result is an establishment-sandbox reproduction
+   (pinned versions, ffmpeg 7.1.5, Python 3.12.16) — a real reproduction,
+   not merely a restatement of the M4 report.
+3. M5 numbers in the directive are preserved as recorded claims; they are
+   not treated as verified and never will be until the source is recovered
+   and re-run.
+4. "Complete" for M1–M4 means the recorded exit criteria were met and the
+   cumulative suite passes today; it does not assert production readiness,
+   production IAM, verified media rights, or cloud-scale rendering.
