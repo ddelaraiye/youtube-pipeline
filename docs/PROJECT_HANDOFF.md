@@ -123,4 +123,4 @@ single-process synchronous rendering (A-06, acceptable at sandbox scale).
    review → revise → invalidate → approve-against-checksum → tamper
    rejection on a REAL M4 render. Planning only — integration itself needs
    its own directive.
-4. Only after that: M6 planning (out of scope until directed).
+3. Only after that: M6 planning (out of scope until directed).
