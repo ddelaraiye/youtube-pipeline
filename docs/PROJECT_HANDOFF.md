@@ -118,9 +118,8 @@ single-process synchronous rendering (A-06, acceptable at sandbox scale).
    documented dependencies, run the full 202-test M4 suite and the VS1 demo.
    The dependency correction is staged separately; do not close A-01 before
    a clean-install test run.
-2. **Plan the controlled M5→M4 integration** per YTP-D01: capability map,
-   reuse M4 persistence/render registry, integration tests proving
-   review → revise → invalidate → approve-against-checksum → tamper
-   rejection on a REAL M4 render. Planning only — integration itself needs
-   its own directive.
+2. **Review/authorize the M5→M4 integration plan** in
+   `docs/source-record/M5_RECOVERY_NOTICE.md`. The capability map and
+   acceptance tests are documented; implementation must be a separate
+   controlled change set that reuses M4 persistence/render identity.
 3. Only after that: M6 planning (out of scope until directed).
