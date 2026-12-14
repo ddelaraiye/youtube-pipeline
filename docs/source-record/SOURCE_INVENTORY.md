@@ -1,18 +1,17 @@
 # SOURCE INVENTORY
 
 Established 2026-12-14 during repository establishment, per directive §4.
-"Independent reproduction" means re-executed in the establishment sandbox
-on 2026-12-14, not merely recorded. Push status refers to this repository;
-staged pushes complete in order (text-only API channel — see V-08 in
-`docs/VERIFICATION_REPORT.md`). This file is the execution tracker: every
-row below states verified reality as of its last update (2026-12-14,
-HEAD `e4839ad` + tests/scripts staging in progress).
+"Independent reproduction" means re-executed in the establishment sandbox,
+not merely recorded. Push status refers to this repository. This file is
+the execution tracker: every row below states verified reality as of its
+last update — **2026-12-15, HEAD `5c080800`** (push phase complete; see
+§G for the transfer reconciliation record).
 
 ## A. Controlling specifications (M0)
 
 | Item | Original location | Type | Milestone | Complete | Independently reproduced | Needed to build/test | Push status |
 |---|---|---|---|---|---|---|---|
-| M0 package v2.2 (controlling) | `download/ai-video-production-M0-package-v2.2.zip` SHA-256 `336d65ab…3445d10a28` | Specification | M0 | Yes (25 files) | n/a (spec) | Reference for architecture/tests | Recovered locally (25 files, blob SHA-1s precomputed); **push pending (stage 5)** |
+| M0 package v2.2 (controlling) | `download/ai-video-production-M0-package-v2.2.zip` SHA-256 `336d65ab…3445d10a28` | Specification | M0 | Yes (25 files) | n/a (spec) | Reference for architecture/tests | **Pushed & blob-verified** — all 23 text members (20 docs + `environment_check.py` + `.gitignore`/README set) are in `docs/`, `scripts/`, root; every pushed blob SHA-1 matches the ZIP member. VS1 binaries never were package members |
 | M0 package v2.1 | `download/ai-video-production-M0-package-v2.1.zip` SHA-256 `93616218…502fb05232` | Specification (superseded) | M0 | Yes | n/a | No — superseded by v2.2 | Inventory only |
 | M0 package v2 | `download/ai-video-production-M0-package-v2.zip` SHA-256 `d5880f61…890ac82a9` | Specification (superseded) | M0 | Yes | n/a | No | Inventory only |
 | M0 package v1 | `download/ai-video-production-M0-package.zip` SHA-256 `5d21ddf5…fa54fb84` | Specification (superseded) | M0 | Yes | n/a | No | Inventory only |
@@ -25,7 +24,7 @@ superseded; implementation reports cite v2.2 documents).
 
 | Item | Original location | Type | Milestone | Complete | Independently reproduced | Needed | Push status |
 |---|---|---|---|---|---|---|---|
-| M1–M4 cumulative source tree `m1/` (103 files: `src/avp/`, migrations 0001–0006, 26 test modules, 4 demo scripts, manifests, README, CHANGELOG, M4_REPORT) | `download/ai-video-production-M4-implementation.zip` SHA-256 `b908f22d…082f8fd3f7` | Original source | M1–M4 | Yes | **Yes** — deps installed from pinned requirements; 202/202 tests passed (50.09 s); VS1 demo re-run exit 0 | **Yes — canonical** | **`src/avp/` + migrations + manifests complete (18 commits)**; tests/scripts/docs staged — per-area status below |
+| M1–M4 cumulative source tree `m1/` (103 files: `src/avp/`, migrations 0001–0006, 26 test modules, 4 demo scripts, manifests, README, CHANGELOG, M4_REPORT) | `download/ai-video-production-M4-implementation.zip` SHA-256 `b908f22d…082f8fd3f7` | Original source | M1–M4 | Yes | **Yes** — deps installed from pinned requirements; 202/202 tests passed (50.09 s); VS1 demo re-run exit 0 | **Yes — canonical** | **Pushed & verified complete** (see per-area table below; every blob SHA-1 matched the canonical tree; see §F for the two forward fixes) |
 | M2-era snapshot | `download/ai-video-production-M2-implementation.zip` SHA-256 `49d17f68…d14ec77` | Original source (superseded by M4 ZIP) | M1–M2 | Yes | n/a (superset in M4 ZIP) | No | Inventory only |
 | M3-era snapshot | `download/ai-video-production-M3-implementation.zip` SHA-256 `8083fbb0…6664e63c3` | Original source (superseded) | M1–M3 | Yes | n/a | No | Inventory only |
 | M1-era snapshot | `download/ai-video-production-M1-implementation.zip` SHA-256 `21f03123…e012e82e` | Original source (superseded) | M1 | Yes | n/a | No | Inventory only |
@@ -37,7 +36,7 @@ is the latest state and the sole push source. No competing versions were
 found; file dates inside the ZIPs are monotonic (2026-11-29 21:49 →
 2026-11-30 16:29).
 
-Push status by area (this table is updated as staged pushes complete):
+Push status by area (final, all blob-verified):
 
 | Area | Files | Push status |
 |---|---:|---|
@@ -50,32 +49,32 @@ Push status by area (this table is updated as staged pushes complete):
 | `src/avp/creative/` | 6 | Pushed & verified (commits a5350ff part 1 + 800f1d0 part 2; every blob SHA-1 matches the canonical tree, incl. generation.py `d02327af…`) |
 | `src/avp/service/` | 10 | Pushed & verified (commit dabdfd1; all 10 blob SHA-1s match the canonical tree) |
 | `src/avp/__init__.py` | 1 | Pushed |
-| `tests/` (26 test modules + conftest + m4_helpers + media_fixtures) | 29 | Pending (stage 4) — blob SHA-1s precomputed; push in progress |
-| `scripts/` (4 demos + environment_check) | 5 | Pending (stage 4) |
+| `tests/` (26 test modules + conftest + m4_helpers + media_fixtures) | 29 | **Pushed & verified** — all 29 files present on main, unmodified from the M4 ZIP (anchor commit `d0ee6759` onward; 59dd7a01-era completion confirmed 2026-12-15) |
+| `scripts/` (4 demos + environment_check) | 5 | **Pushed & verified** — all 5 present on main unmodified (incl. `environment_check.py` from the M0 v2.2 package) |
 | manifests (`pyproject.toml`, `requirements.txt`, `.env.example`, `.gitignore`, `CHANGELOG.md`) | 5 | Pushed (commit ef30345) |
-| `docs/` (architecture 6, milestones 11, verification 6, decisions 1, source-record 5, PROJECT_HANDOFF, TECHNICAL_AUDIT) | 31 | decisions 1 + source-record 2 + PROJECT_HANDOFF + TECHNICAL_AUDIT pushed (commit a89c4cc); architecture/milestones/verification (23 files) **pending (stage 5)** — recovered locally with precomputed blob SHA-1s |
-| `assets/vs1/` text evidence (`README.md` pushed; `SHA256SUMS.txt` + `VS1_demo_report.json` pending stage 4) | 3 | Partial — binaries not pushable (V-08), checksums documented |
+| `docs/` (architecture 6, milestones 11, verification 6, decisions 1, source-record 3 text + 2 conversation records excluded, PROJECT_HANDOFF, TECHNICAL_AUDIT) | 31 | **Complete** — architecture (commits 3a1a9163 part 3 incl.), milestones (59dd7a01 + 996802d + 9bf343fb), verification (fc57ec70 + cadf2245 + a2c5b071 + bbc681ba + 0e177f7c), APP_README_M4 (5c080800); every pushed blob SHA-1 matches the canonical M0 v2.2 ZIP / M4 ZIP member. Details in §G |
+| `assets/vs1/` text evidence (`README.md`, `SHA256SUMS.txt`, `VS1_demo_report.json`) | 3 | **Pushed & verified** — binaries not pushable (V-08 text-only channel); original SHA-256s recorded in `README.md` + `SHA256SUMS.txt` |
 | root `README.md`, `AGENTS.md`, `MILESTONE_STATUS.md`, `VERIFICATION_REPORT.md` | 4 | Pushed (commit a89c4cc / ef30345) |
 
 ## C. Reports and evidence
 
 | Item | Original location | Type | Milestone | Complete | Independently reproduced | Push status |
 |---|---|---|---|---|---|---|
-| `M4_REPORT.md` | `download/M4_REPORT.md` (also inside M4 ZIP) | Report | M4 | Yes | Claims re-verified: 202/202 tests + VS1 re-run this session | Pending (stage 5) → `docs/milestones/` |
-| `M3_REPORT.md` | `download/M3_REPORT.md` | Report | M3 | Yes | Not reproduced (claims: 151/151) | Pending (stage 5) |
-| `M2_REPORT.md` | `download/M2_REPORT.md` | Report | M2 | Yes | Not reproduced (claims: 102/102 M1+M2) | Pending (stage 5) |
-| `VS1_animatic_render.mp4` | `download/VS1_animatic_render.mp4` | Generated evidence | M4/VS1 | Yes | **Yes** — ffprobe re-verified; fresh demo structurally identical | Checksums in `assets/vs1/README.md`; binary not pushable (V-08) |
-| `VS1_preview_320p.mp4` | same | Generated evidence | M4/VS1 | Yes | **Yes** — byte-identical re-render | same |
-| `VS1_preview_frame.png` | same | Generated evidence | M4/VS1 | Yes | **Yes** — byte-identical re-render | same |
-| `VS1_demo_report.json` | same | Generated evidence | M4/VS1 | Yes | Re-generated (ids/paths differ by design) | Text file — push pending (stage 4) → `assets/vs1/` |
-| M0 verification/planning docs (21 files) | inside M0 v2.2 ZIP | Specification/evidence | M0 | Yes | n/a | Pending (stage 5) |
+| `M4_REPORT.md` | `download/M4_REPORT.md` (also inside M4 ZIP) | Report | M4 | Yes | Claims re-verified: 202/202 tests + VS1 re-run this session | **Pushed** → `docs/milestones/` (blob-verified vs canonical tree) |
+| `M3_REPORT.md` | `download/M3_REPORT.md` | Report | M3 | Yes | Not reproduced (claims: 151/151) | **Pushed** → `docs/milestones/` |
+| `M2_REPORT.md` | `download/M2_REPORT.md` | Report | M2 | Yes | Not reproduced (claims: 102/102 M1+M2) | **Pushed** → `docs/milestones/` |
+| `VS1_animatic_render.mp4` | `download/VS1_animatic_render.mp4` | Generated evidence | M4/VS1 | Yes | **Yes** — ffprobe re-verified; fresh demo structurally identical | **Intentionally omitted from push** (V-08: binary not transferable over the text-only API channel). SHA-256 recorded in `assets/vs1/README.md` + `SHA256SUMS.txt`; reproducible from `scripts/demo_vs1_render.py` |
+| `VS1_preview_320p.mp4` | same | Generated evidence | M4/VS1 | Yes | **Yes** — byte-identical re-render | **Intentionally omitted** — same rationale |
+| `VS1_preview_frame.png` | same | Generated evidence | M4/VS1 | Yes | **Yes** — byte-identical re-render | **Intentionally omitted** — same rationale |
+| `VS1_demo_report.json` | same | Generated evidence | M4/VS1 | Yes | Re-generated (ids/paths differ by design) | **Pushed** → `assets/vs1/` |
+| M0 verification/planning docs (21 files) | inside M0 v2.2 ZIP | Specification/evidence | M0 | Yes | n/a | **Pushed** — see §G reconciliation |
 
 ## D. Conversation records (decision provenance)
 
 | Item | Original location | Type | Push status |
 |---|---|---|---|
-| `AI Video Production System.txt` (50,119 B, SHA-256 `2fc98ea8…858d1eb37`) | `upload/` | Conversation record | **Excluded from push** (directive §6: include only where records carry decision-provenance value). Every decision fact needed to build/test is already captured verbatim in `M5_RECOVERY_NOTICE.md`, `PROJECT_HANDOFF.md`, `TECHNICAL_AUDIT.md`, `VERIFICATION_REPORT.md` and `DECISION_RECORD_YTP-D01.md`. Raw transcript preserved in the owner archive with the SHA-256 above. |
-| `ChatGPT_YouTube-Pipeline-Recall_20261129-2341.md` (61,872 B, SHA-256 `2d299655…572c02f`) | `upload/` | Conversation record | **Excluded from push** — same rationale |
+| `AI Video Production System.txt` (50,119 B, SHA-256 `2fc98ea8…858d1eb37`) | `upload/` | Conversation record | **Intentionally omitted from push** (directive §6: include only where records carry decision-provenance value). Every decision fact needed to build/test is already captured verbatim in `M5_RECOVERY_NOTICE.md`, `PROJECT_HANDOFF.md`, `TECHNICAL_AUDIT.md`, `VERIFICATION_REPORT.md` and `DECISION_RECORD_YTP-D01.md`. Raw transcript preserved in the owner archive with the SHA-256 above. |
+| `ChatGPT_YouTube-Pipeline-Recall_20261129-2341.md` (61,872 B, SHA-256 `2d299655…572c02f`) | `upload/` | Conversation record | **Intentionally omitted from push** — same rationale |
 
 Scanned for personal data and secrets before inclusion decisions: no email
 addresses, no credential patterns found in either record.
@@ -85,14 +84,15 @@ addresses, no credential patterns found in either record.
 | Item | Finding |
 |---|---|
 | Original project Git history | **Does not exist.** The work predates this repository. |
-| Workspace `.git` in the establishment sandbox (`/home/z/my-project/.git`, branch `main`, 13 commits with UUID-message names, no remotes/tags) | Inspected. These are session-workspace snapshots, not project history; not used. **No historical commit history was fabricated** — repository commits carry establishment dates only. Original milestone dates are recorded from evidence in `docs/MILESTONE_STATUS.md`. |
+| Workspace `.git` in the establishment sandbox (`/home/z/my-project/.git`, branch `main`, commits with UUID-message names, no remotes/tags) | Inspected. These are session-workspace snapshots, not project history; not used. **No historical commit history was fabricated** — repository commits carry establishment dates only. Original milestone dates are recorded from evidence in `docs/MILESTONE_STATUS.md`. |
 | Tags/releases | None existed; none fabricated. |
 
-## F. Integrity record (2026-12-14)
+## F. Integrity record (2026-12-14/15)
 
-Staged pushes are verified by comparing GitHub blob SHA-1s against
-`git hash-object` of the canonical tree (`work/m4-canonical/`). Two
-divergences were found and fixed by forward commits (no history rewrite):
+Pushed content is verified by comparing GitHub blob SHA-1s against
+`git hash-object` of the canonical tree (M4 ZIP `m1/`; M0 v2.2 ZIP members).
+Three divergences were found and fixed by forward commits (no history
+rewrite):
 
 1. Commit `43a6d68` — media registry/render/timeline + content
    mock_script/breakdown restored to exact M4-ZIP bytes (pushed blobs had
@@ -100,3 +100,53 @@ divergences were found and fixed by forward commits (no history rewrite):
 2. Commit `e4839ad` — content/manifest.py restored to canonical blob
    `4eb41b92` (its message-completes the `43a6d68` restoration, whose
    message had named only the three media modules).
+3. Commit `21504eae` — `docs/verification/GITHUB_REUSE_ASSESSMENT.md`
+   re-pushed after blob comparison found one extra blank line vs the
+   canonical ZIP member; corrected blob = canonical `caf10f9034f1b3f10e3b8ac889cccfbf6a9967c5`
+   (verified post-push).
+
+## G. Transfer reconciliation record (2026-12-15)
+
+Per the owner's revised directive, the remaining inventory items were
+judged on content (unique information necessary for implementation,
+accepted decisions, reproducibility, or operational handoff) — not on
+inventory quota. Outcome:
+
+**Transferred & blob-verified (2026-12-14/15 session):**
+
+| File | Reason it is unique | Commit |
+|---|---|---|
+| `docs/milestones/M0_FINAL_CLOSURE_CHANGELOG.md` | Authoritative v2.1→v2.2 closure record: Generation Yield accounting rules, T-V acceptance strengthening, canonical-budget reconciliation, correction classification, consistency check | 996802d |
+| `docs/milestones/M0_REVIEW_PACKAGE.md` | Owner approval gate; consolidated Group A/B decision register; authorization boundaries; named in PROJECT_HANDOFF as controlling spec | 996802d |
+| `docs/milestones/M0_VERIFICATION_RECORD.md` | Blueprint §27 checklist + evidence register (E1 URLs + dates) + owner test cards T1–T7/T-V (only place the seven-criterion Kokoro acceptance is operationalized) + risks R-19..R-24 + deviations register | 9bf343fb |
+| `docs/verification/CLOUD_COMPUTE_ASSESSMENT.md` | E1 provider facts (Kaggle two-T4 correction, quotas, billing traps), GPU single-device fit table, compute policy, CC-1..CC-9 | cadf2245 |
+| `docs/verification/FREE_TOOL_ASSESSMENT.md` | Four-status rights scheme definition + seven rights layers (enforced by src/avp/creative rights taxonomy); $0 toolchain per stage; exclusion register | a2c5b071 |
+| `docs/verification/HOSTED_GENERATION_ASSESSMENT.md` | Flow per-model credit table (E1), Gemini free-tier matrix with exact TTS model IDs + data-use warning, voice lanes, rights matrix, HG-1..HG-9 | bbc681ba |
+| `docs/verification/GITHUB_REUSE_ASSESSMENT.md` | License-verification evidence base for the adopted stack; build-vs-reuse boundary (the platform core src/avp implements); rejection register with verified reasons; UNVERIFIED register | 0e177f7c (+ fix 21504eae) |
+| `docs/source-record/APP_README_M4.md` | Canonical application README from the M4 ZIP (predates M4 — defect A-02): the only application-authored operational documentation; referenced by PROJECT_HANDOFF + TECHNICAL_AUDIT | 5c080800 |
+
+**Intentionally omitted (documented reasons, not gaps):**
+
+- Two conversation records (`AI Video Production System.txt`,
+  `ChatGPT_YouTube-Pipeline-Recall_20261129-2341.md`) — directive §6:
+  all decision facts already captured verbatim in the five repo documents
+  listed in §D; raw transcripts remain in the owner archive with SHA-256.
+- VS1 binaries (`VS1_animatic_render.mp4`, `VS1_preview_320p.mp4`,
+  `VS1_preview_frame.png`) — V-08: binary transfer impossible on the
+  text-only API channel; SHA-256 checksums recorded in
+  `assets/vs1/README.md` + `SHA256SUMS.txt`; outputs reproducible from
+  `scripts/demo_vs1_render.py` (VS1 reproducibility is check V-04/05 of
+  VERIFICATION_REPORT.md).
+
+**Genuinely outstanding (cannot be closed from the accessible archive):**
+
+- M5 source implementation — not present in any of the 8 archive ZIPs
+  (member-level negative scan recorded in §B); recovery is the next
+  engineering task per `M5_RECOVERY_NOTICE.md` and DECISION_RECORD_YTP-D01.
+- Owner-executed validation tests T1–T7 + T-V (M0.5) — these are owner
+  actions defined in `docs/milestones/M0_VERIFICATION_RECORD.md` §5, not
+  repository content; none are claimed passed.
+
+No duplicate or filler documents were created to make the inventory look
+complete; every pushed file is verbatim canonical content whose blob
+SHA-1 matches its source.
