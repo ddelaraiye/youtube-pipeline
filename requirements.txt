@@ -13,3 +13,4 @@ python-multipart==0.0.24
 # dev/test
 pytest==9.0.2
 httpx==0.28.1
+pillow==11.3.0
