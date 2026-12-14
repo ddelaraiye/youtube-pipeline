@@ -2,10 +2,10 @@
 
 Established 2026-12-14 during repository establishment, per directive §4.
 "Independent reproduction" means re-executed in the establishment sandbox,
-not merely recorded. Push status refers to this repository. This file is
-the execution tracker: every row below states verified reality as of its
-last update — **2026-12-15, HEAD `035b179`** (push phase complete, §G;
-fidelity sweep and final clean-checkout verification complete, §F and §H).
+not merely recorded. Push status refers to this repository. This file is the execution tracker: every row states verified reality as of
+its last update. The clean-checkout verification in §H is anchored at
+`035b179`; later inventory corrections and the M5 source recovery are
+recorded in subsequent sections.
 
 ## A. Controlling specifications (M0)
 
@@ -28,7 +28,7 @@ superseded; implementation reports cite v2.2 documents).
 | M2-era snapshot | `download/ai-video-production-M2-implementation.zip` SHA-256 `49d17f68…d14ec77` | Original source (superseded by M4 ZIP) | M1–M2 | Yes | n/a (superset in M4 ZIP) | No | Inventory only |
 | M3-era snapshot | `download/ai-video-production-M3-implementation.zip` SHA-256 `8083fbb0…6664e63c3` | Original source (superseded) | M1–M3 | Yes | n/a | No | Inventory only |
 | M1-era snapshot | `download/ai-video-production-M1-implementation.zip` SHA-256 `21f03123…e012e82e` | Original source (superseded) | M1 | Yes | n/a | No | Inventory only |
-| **M5 implementation** | **not present in accessible archive** | Source (missing) | M5 | **Unknown — cannot verify** | No | Yes, for YTP-D01 integration | **Not recoverable** — see `M5_RECOVERY_NOTICE.md`. Member-level re-check 2026-12-14: all 8 archive ZIPs (`download/ai-video-production-*.zip`) scanned at ZIP-member level — **no `m5`/`app/` members, no nested archives**; negative result confirms the notice |
+| **M5 implementation** | Library nested archive: `UNPACK.zip` → `UNPACK/Youtube-Pipeline.zip` → `Youtube-Pipeline/M5_video_platform_source.zip`; SHA-256 `177aebb54321019cb2ec4dc67771f99af9b2cc47c177ae94f4d6a415a093e4e1` | Source archive (reconstructed host + M5 capabilities) | M5 | Yes — archive inventory complete | **Partially reproduced:** 20/20 demo steps; 71/71 tests in module-wise runs; one-process full suite did not complete in this environment | Yes — capability reference for YTP-D01, not as a second host | **Recovered in Library; not copied into repo.** The prior eight ZIP scan did not include this nested Library archive; see §I and `M5_RECOVERY_NOTICE.md` |
 
 The M1/M2/M3 ZIPs are earlier snapshots of the same `m1/` tree (identical
 layout, monotonically growing file counts: 50 → 72 → 94 → 115). The M4 ZIP
@@ -179,3 +179,35 @@ test weakening; suite run as-is):
 
 Verification environment: Python 3.12, ffmpeg 7.1.5 (libx264/libass/aac),
 2 vCPU / 4 GB RAM sandbox; suite run unmodified from the repository.
+
+
+## I. M5 source recovery and compatibility verification (2026-12-14)
+
+The previously missing M5 archive was found inside the Library's nested
+`UNPACK.zip` container. The exact source archive is
+`M5_video_platform_source.zip` (74 ZIP entries; 331,962 uncompressed bytes;
+SHA-256 `177aebb54321019cb2ec4dc67771f99af9b2cc47c177ae94f4d6a415a093e4e1`).
+
+Independent verification in the inspection environment (Python 3.13.5,
+pytest 9.0.2, FFmpeg/ffprobe 7.1.5):
+
+- VS-1 demonstration: 20/20 steps passed.
+- Seven test modules: 71/71 passed when run module-wise (12 API, 16 approval
+  binding, 4 Notion mock, 12 QA engine, 9 M1–M4 regression, 8 reviews and
+  revisions, 10 subtitles).
+- A single-process run of all 71 tests did not complete within the available
+  90–300 second execution windows; no assertion failure was reported before
+  timeout. Do not record a one-process full-suite pass.
+
+Compatibility comparison:
+
+- Canonical M4 migrations 0001–0006 create 31 tables.
+- M5's reconstructed host creates 15 tables.
+- Only four table names overlap (`assets`, `events`, `manifests`,
+  `renders`), and all four have different column contracts.
+
+Conclusion: the M5 source is recovered as a capability/reference archive.
+Its reconstructed host is not the M4 application and must not be merged.
+Only QA, editorial review, revision and approval capabilities may be mapped
+onto M4's existing persistence, asset registry and render identity. No M5
+source or migration has been imported into this repository.
