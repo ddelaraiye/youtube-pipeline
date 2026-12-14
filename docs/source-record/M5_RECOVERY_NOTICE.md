@@ -1,6 +1,6 @@
 # M5 SOURCE RECOVERY AND COMPATIBILITY NOTICE
 
-<badge>Source recovered</badge>
+**Status: Source recovered; integration not started.**
 
 The M5 implementation archive has been located in the user's Library. It is
 not yet part of this repository and has **not** been integrated into M4.
