@@ -4,8 +4,8 @@ Established 2026-12-14 during repository establishment, per directive §4.
 "Independent reproduction" means re-executed in the establishment sandbox,
 not merely recorded. Push status refers to this repository. This file is
 the execution tracker: every row below states verified reality as of its
-last update — **2026-12-15, HEAD `5c080800`** (push phase complete; see
-§G for the transfer reconciliation record).
+last update — **2026-12-15, HEAD `035b179`** (push phase complete, §G;
+fidelity sweep and final clean-checkout verification complete, §F and §H).
 
 ## A. Controlling specifications (M0)
 
@@ -24,7 +24,7 @@ superseded; implementation reports cite v2.2 documents).
 
 | Item | Original location | Type | Milestone | Complete | Independently reproduced | Needed | Push status |
 |---|---|---|---|---|---|---|---|
-| M1–M4 cumulative source tree `m1/` (103 files: `src/avp/`, migrations 0001–0006, 26 test modules, 4 demo scripts, manifests, README, CHANGELOG, M4_REPORT) | `download/ai-video-production-M4-implementation.zip` SHA-256 `b908f22d…082f8fd3f7` | Original source | M1–M4 | Yes | **Yes** — deps installed from pinned requirements; 202/202 tests passed (50.09 s); VS1 demo re-run exit 0 | **Yes — canonical** | **Pushed & verified complete** (see per-area table below; every blob SHA-1 matched the canonical tree; see §F for the two forward fixes) |
+| M1–M4 cumulative source tree `m1/` (103 files: `src/avp/`, migrations 0001–0006, 26 test modules, 4 demo scripts, manifests, README, CHANGELOG, M4_REPORT) | `download/ai-video-production-M4-implementation.zip` SHA-256 `b908f22d…082f8fd3f7` | Original source | M1–M4 | Yes | **Yes** — deps installed from pinned requirements; 202/202 tests passed (50.09 s); VS1 demo re-run exit 0 | **Yes — canonical** | **Pushed & verified complete** (see per-area table below; every blob SHA-1 matched the canonical tree; see §F for the forward fidelity fixes) |
 | M2-era snapshot | `download/ai-video-production-M2-implementation.zip` SHA-256 `49d17f68…d14ec77` | Original source (superseded by M4 ZIP) | M1–M2 | Yes | n/a (superset in M4 ZIP) | No | Inventory only |
 | M3-era snapshot | `download/ai-video-production-M3-implementation.zip` SHA-256 `8083fbb0…6664e63c3` | Original source (superseded) | M1–M3 | Yes | n/a | No | Inventory only |
 | M1-era snapshot | `download/ai-video-production-M1-implementation.zip` SHA-256 `21f03123…e012e82e` | Original source (superseded) | M1 | Yes | n/a | No | Inventory only |
@@ -42,8 +42,8 @@ Push status by area (final, all blob-verified):
 |---|---:|---|
 | `migrations/` (0001–0006) | 6 | Pushed (commit 66c4357) |
 | `src/avp/` root modules (config, db, statemachine, events, operations, ledger, storage, repos, bootstrap, errors, ids, logging_setup) | 12 | Pushed (commits 5f84bd8 core + a89c4cc-era scaffolding) |
-| `src/avp/providers/` | 5 | Pushed (commit 3151978) |
-| `src/avp/orchestration/` | 4 | Pushed (commit 3151978) |
+| `src/avp/providers/` | 7 | Pushed (commit 3151978). Count corrected 2026-12-15: the tracker previously grouped 5; the canonical M4-ZIP layout — and this repository — holds 7 files (incl. `__init__.py` + mock lanes). Repository == ZIP, verified |
+| `src/avp/orchestration/` | 3 | Pushed (commit 3151978). Count corrected 2026-12-15: canonical M4-ZIP layout — and this repository — holds 3 files; the earlier grouping of 4 was approximate. Repository == ZIP, verified |
 | `src/avp/media/` | 8 | Pushed (commits 89918d5/4a504d9/d91373d/2b99aa4) + integrity fix `43a6d68` restored canonical ZIP bytes for registry.py (`803e6b28`), render.py (`901cf24f`), timeline.py (`f54d41a8`) |
 | `src/avp/content/` | 10 | Pushed (commits 38c1a67/0c40a98/dc505ae) + integrity fixes `43a6d68` (mock_script.py `3ec829bf`, breakdown.py `51eedf59`) and `e4839ad` (manifest.py `4eb41b92`) restored canonical ZIP bytes |
 | `src/avp/creative/` | 6 | Pushed & verified (commits a5350ff part 1 + 800f1d0 part 2; every blob SHA-1 matches the canonical tree, incl. generation.py `d02327af…`) |
@@ -91,7 +91,7 @@ addresses, no credential patterns found in either record.
 
 Pushed content is verified by comparing GitHub blob SHA-1s against
 `git hash-object` of the canonical tree (M4 ZIP `m1/`; M0 v2.2 ZIP members).
-Three divergences were found and fixed by forward commits (no history
+Six divergences were found and fixed by forward commits (no history
 rewrite):
 
 1. Commit `43a6d68` — media registry/render/timeline + content
@@ -104,6 +104,16 @@ rewrite):
    re-pushed after blob comparison found one extra blank line vs the
    canonical ZIP member; corrected blob = canonical `caf10f9034f1b3f10e3b8ac889cccfbf6a9967c5`
    (verified post-push).
+4. Commits `300bba5` / `48a4a0f` / `035b179` — fidelity sweep (2026-12-15,
+   full-repo blob re-verification against the M4 ZIP) found 6 pushed files
+   whose blobs diverged from the canonical members by exactly the final
+   byte(s): missing trailing newline on `src/avp/repos.py`,
+   `src/avp/creative/characters.py`, `src/avp/creative/__init__.py`,
+   `src/avp/orchestration/__init__.py`, `src/avp/providers/__init__.py`,
+   and the canonical final blank line on `src/avp/errors.py`. All six were
+   re-pushed verbatim and post-push blob-verified equal to the canonical
+   members (`e5864638…`, `0fb54b84…`, `d9e9fcb8…`, `f196d093…`,
+   `fafc2d43…`, `6349c79b…`).
 
 ## G. Transfer reconciliation record (2026-12-15)
 
@@ -150,3 +160,22 @@ inventory quota. Outcome:
 No duplicate or filler documents were created to make the inventory look
 complete; every pushed file is verbatim canonical content whose blob
 SHA-1 matches its source.
+
+## H. Final verification record (2026-12-15, clean checkout HEAD `035b179`)
+
+All eight checks executed on a fresh `git clone` of this repository (no
+test weakening; suite run as-is):
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Source completeness vs this inventory (tests 29, scripts 5, migrations 6, `src/avp/` 57 files per ZIP layout, docs 28, assets/vs1 3, root 9) | PASS |
+| 2 | Blob SHA-1 fidelity vs canonical sources (M4 ZIP `m1/` + M0 v2.2 ZIP members): 104 compared — all matched; the only mapping-level difference is the root `README.md`, which is the establishment-authored repository README by design (the application README is preserved verbatim at `docs/source-record/APP_README_M4.md`, blob-verified) | PASS |
+| 3 | Dependencies: all 9 `requirements.txt` pins match the installed environment exactly; defect A-01 (`pillow` missing from requirements, required by `tests/media_fixtures.py`) re-confirmed present — recorded, not silently fixed | PASS (A-01 noted) |
+| 4 | Full test suite, unmodified: **202 passed in 49.12 s, exit 0** | PASS |
+| 5 | Scripts runnable: `demo_recovery.py` (DEMO RESULT: PASS), `demo_content_pipeline.py` (exit 0, validated manifest), `demo_creative_pipeline.py` (13 steps, all lanes MOCK), `environment_check.py` (read-only probe, exit 0) | PASS |
+| 6 | Migrations/bootstrap on a fresh database: `python -m avp.bootstrap` exit 0 — 32 tables, WAL mode, seeds (channel, ACTION_CINEMATIC profile, default 50-credit `flow` DAY window), `paid_ops_enabled=false` | PASS |
+| 7 | VS1 reproducibility: `demo_vs1_render.py` re-run exit 0; fresh `VS1_preview_320p.mp4` **byte-identical** (SHA-256 `1e307d77…` == original == `assets/vs1/SHA256SUMS.txt`); fresh animatic structurally identical (60.0 s, h264/aac, 1280×720@12 fps, same byte size 371137) with a differing byte hash — the recorded, accepted limitation A-05 (byte-level render determinism not achieved by design) | PASS (A-05 noted) |
+| 8 | Secrets scan over every tracked file: no credential patterns found | PASS |
+
+Verification environment: Python 3.12, ffmpeg 7.1.5 (libx264/libass/aac),
+2 vCPU / 4 GB RAM sandbox; suite run unmodified from the repository.
