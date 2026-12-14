@@ -1,5 +1,6 @@
-# M1 production infrastructure - pinned to the versions verified on the
-# production host during M0 (Python 3.12.16, SQLite stdlib 3.53.1).
+# Core production pins match the versions verified on the production host
+# during M0 (Python 3.12.16, SQLite stdlib 3.53.1). Dev/test pins are also
+# fixed to versions verified during repository establishment.
 # Reproducible setup:
 #   python3 -m venv .venv && . .venv/bin/activate
 #   pip install -r requirements.txt
