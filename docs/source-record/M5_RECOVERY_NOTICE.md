@@ -24,7 +24,11 @@ Archive chain in the Library:
 The archive was found inside the Library's nested `UNPACK.zip` container,
 outside the eight `ai-video-production-*.zip` project archives examined
 during repository establishment. The earlier negative search was accurate
-for those eight archives, but incomplete for the wider Library.
+for those eight archives, but incomplete for the wider Library. The same
+outer archive also contains the original `AI Video Production System.txt`
+and `ChatGPT_YouTube-Pipeline-Recall_20261129-2341.md` records; both were
+inspected and confirm M5 as QA/editorial review/approval and M6 as YouTube
+distribution.
 
 ## 2. What the recovered implementation actually is
 
