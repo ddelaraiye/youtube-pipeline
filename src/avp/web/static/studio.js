@@ -2,6 +2,7 @@ const state = {
   jobs: [],
   profiles: [],
   providers: null,
+  allowance: null,
   health: null,
   mediaTools: null,
   jobsError: null,
@@ -197,6 +198,13 @@ function renderSystem() {
     : state.providers ? "Declared lanes" : "Unavailable";
   $("#provider-status").className = state.providers ? "warning-text" : "";
 
+  const flowWindow = state.allowance?.windows?.[0];
+  $("#allowance-status").textContent = flowWindow
+    ? `${flowWindow.remaining} / ${flowWindow.units_granted} ${flowWindow.units_type || "units"}`
+    : state.allowance ? "No active window" : "Unavailable";
+  $("#allowance-status").className = flowWindow && flowWindow.remaining > 0
+    ? "good-text" : "warning-text";
+
   const paid = state.health?.paid_ops_enabled === true;
   $("#paid-status").textContent = paid ? "Enabled" : "Disabled";
   $("#paid-status").className = paid ? "warning-text" : "good-text";
@@ -242,6 +250,7 @@ async function loadStudio() {
     api("/jobs?limit=100"),
     api("/profiles"),
     api("/providers"),
+    api("/allowance/status?provider_id=flow"),
     api("/system/media-tools"),
   ]);
   state.health = results[0].status === "fulfilled" ? results[0].value : null;
@@ -249,7 +258,8 @@ async function loadStudio() {
   state.jobsError = results[1].status === "rejected" ? results[1].reason.message : null;
   state.profiles = results[2].status === "fulfilled" && Array.isArray(results[2].value) ? results[2].value : [];
   state.providers = results[3].status === "fulfilled" ? results[3].value : null;
-  state.mediaTools = results[4].status === "fulfilled" ? results[4].value : null;
+  state.allowance = results[4].status === "fulfilled" ? results[4].value : null;
+  state.mediaTools = results[5].status === "fulfilled" ? results[5].value : null;
 
   renderSystem();
   renderJobs();
