@@ -58,6 +58,8 @@ no paid services, no live AI calls — everything runs locally on fixtures.
 ## Documentation map
 
 - `docs/PROJECT_HANDOFF.md` — start here as a new engineer/agent.
+- `docs/product/` — owner-approved Studio vision, architecture, principles,
+  delivery roadmap and agent guide; follow this order before M5 integration.
 - `docs/TECHNICAL_AUDIT.md` — verified findings, defects, risks (A-01…).
 - `docs/MILESTONE_STATUS.md` — actual M0–M7 status with evidence.
 - `docs/VERIFICATION_REPORT.md` — checks run during repository establishment.
