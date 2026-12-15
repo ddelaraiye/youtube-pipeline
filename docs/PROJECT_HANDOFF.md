@@ -116,10 +116,11 @@ single-process synchronous rendering (A-06, acceptable at sandbox scale).
 
 1. **Complete A-01 verification** on a clean environment: install the
    documented dependencies, run the full 202-test M4 suite and the VS1 demo.
-   The dependency correction is staged separately; do not close A-01 before
-   a clean-install test run.
-2. **Review/authorize the M5→M4 integration plan** in
-   `docs/source-record/M5_RECOVERY_NOTICE.md`. The capability map and
-   acceptance tests are documented; implementation must be a separate
-   controlled change set that reuses M4 persistence/render identity.
-3. Only after that: M6 planning (out of scope until directed).
+2. **P1 — Studio shell:** complete the connected dashboard and production
+   intake/detail flow; verify it against the actual FastAPI service.
+3. **P2 — Connected M1–M4 workspace:** expose content, creative assets,
+   assembly, render and preview through the same Studio UI.
+4. **P3 — M5 integration:** owner-authorized, but deliberately sequenced
+   after P1/P2. Adapt QA/review/revision/approval capabilities to M4's schema
+   and render registry; test checksum-bound approval and tamper rejection.
+5. **P4 — M6 distribution:** separate explicit owner authorization required.
