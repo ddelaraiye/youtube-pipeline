@@ -66,8 +66,9 @@ M1–M4 connected workspace → P3 M5 integration → P4 M6 distribution (separa
 authorization) → P5 second-format validation/expansion.
 
 M0 v2.2 remains the controlling engineering specification. M1–M4 backend
-engine is implemented; the Studio GUI is not yet built. M5 source is
-recovered but not integrated. M6 publishing and later reliability/expansion
+engine is implemented. The initial P1 Studio shell is staged on the product
+branch; P1 verification and the P2 connected workspace remain open. M5 source
+is recovered but not integrated. M6 publishing and later reliability/expansion
 are not started. Do not skip P1/P2 to start M5, and do not begin M6 without
 separate explicit owner authorization.
 
