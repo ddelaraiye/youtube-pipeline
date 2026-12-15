@@ -24,3 +24,42 @@ def test_application_root_redirects_to_studio(client):
     response = client.get("/", follow_redirects=False)
     assert response.status_code in (307, 308)
     assert response.headers["location"] == "/studio/"
+
+
+def test_studio_production_api_contract_pins_profile_and_exposes_history(client):
+    profiles = client.get("/profiles").json()
+    profile = next(item for item in profiles
+                   if item["profile_id"] == "prof_action_cinematic")
+
+    created = client.post("/jobs", json={
+        "title": "Studio intake contract",
+        "idea_text": "A short story about a courier crossing the city at dawn.",
+        "profile_id": profile["profile_id"],
+        "profile_version": profile["version"],
+    })
+    assert created.status_code == 201
+    job = created.json()
+    job_id = job["job_id"]
+    assert job["profile_id"] == profile["profile_id"]
+    assert job["profile_version"] == profile["version"]
+
+    listed = client.get("/jobs?limit=100").json()
+    assert any(item["job_id"] == job_id for item in listed)
+    detail = client.get(f"/jobs/{job_id}")
+    assert detail.status_code == 200
+    assert detail.json()["current_state"] == "IDEA"
+
+    transition = client.post(f"/jobs/{job_id}/transitions", json={
+        "to_state": "RESEARCHING",
+        "actor": "studio-test",
+        "reason": "verify production history contract",
+    })
+    assert transition.status_code == 201
+    refreshed = client.get(f"/jobs/{job_id}").json()
+    assert refreshed["current_state"] == "RESEARCHING"
+    assert refreshed["current_stage"] == "RESEARCH"
+
+    history = client.get(f"/jobs/{job_id}/transitions")
+    events = client.get(f"/jobs/{job_id}/events?limit=30")
+    assert history.status_code == 200 and history.json()
+    assert events.status_code == 200 and isinstance(events.json(), list)
