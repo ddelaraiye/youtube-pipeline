@@ -1,9 +1,12 @@
 """FastAPI application factory."""
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
 from avp import __version__, errors
 from avp.bootstrap import initialize
@@ -48,6 +51,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(router_m2)
     app.include_router(router_m3)
     app.include_router(router_m4)
+
+    # The Studio is a thin UI over this same application and API. Its static
+    # assets are packaged with avp; browser code never accesses SQLite.
+    studio_static = Path(__file__).resolve().parent.parent / "web" / "static"
+    app.mount("/studio", StaticFiles(directory=studio_static, html=True),
+              name="studio")
+
+    @app.get("/", include_in_schema=False)
+    def studio_home():
+        return RedirectResponse(url="/studio/")
 
     @app.exception_handler(errors.AVPError)
     async def avp_error_handler(request: Request, exc: errors.AVPError):
