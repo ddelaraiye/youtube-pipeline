@@ -12,6 +12,7 @@ def test_studio_home_and_static_assets_are_served(client):
     assert script.status_code == 200
     assert "async function loadStudio" in script.text
     assert 'api("/jobs?limit=100")' in script.text
+    assert 'api("/allowance/status?provider_id=flow")' in script.text
 
     styles = client.get("/studio/studio.css")
     assert styles.status_code == 200
