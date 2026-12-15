@@ -1,19 +1,21 @@
 # AGENTS.md — instructions for coding agents
 
 This file governs any agent or engineer working in this repository. Read it
-before changing anything. Also read `docs/PROJECT_HANDOFF.md` and
-`docs/TECHNICAL_AUDIT.md`.
+before changing anything. Also read `docs/PROJECT_HANDOFF.md`, `docs/TECHNICAL_AUDIT.md` and
+`docs/product/AGENT_GUIDE.md` plus the product vision, architecture,
+principles and roadmap in `docs/product/`.
 
 ## Canonical boundaries (do not violate)
 
 1. **M4 is the canonical application.** The application lives in `src/avp/`
    with `migrations/0001–0006`. Everything under `docs/` is specification,
    record or evidence — never running code.
-2. **M5 is NOT integrated.** M5 exists today only as an unrecovered
-   reference implementation (see `docs/source-record/M5_RECOVERY_NOTICE.md`).
-   Even after it is recovered, its reconstructed host (`app/` layout, own
-   migrations/services) must NOT be merged into M4. Only its QA/approval
-   *capabilities* map into M4, via a separate approved integration task.
+2. **M5 is recovered but NOT integrated.** The archive is a capability
+   reference only (see `docs/source-record/M5_RECOVERY_NOTICE.md`). Its
+   reconstructed host (`app/` layout, own migrations/services) must NOT be
+   merged into M4. Only its QA/approval capabilities map into M4, and only
+   after the P1 Studio shell and P2 M1–M4 connected production workspace are
+   delivered per `docs/product/PRODUCT_ROADMAP.md`.
 3. **SQLite is the single authoritative production store** (`AVP_DB_PATH`,
    WAL mode). Do not introduce a second production database, a second asset
    registry, a second render identity or a second media store. LangGraph
@@ -53,13 +55,21 @@ before changing anything. Also read `docs/PROJECT_HANDOFF.md` and
 - If you ever find a credential in an old artifact, flag it to the owner for
   rotation; do not reproduce or commit it.
 
-## Milestone scope
+## Product direction and milestone scope
 
-M0 v2.2 is the controlling map: M1–M4 core production + rendering (done),
-M5 QA/editorial review (capability reference only, integration planned),
-M6 YouTube distribution (not started), M7 reliability/expansion (not
-started). Do not begin M6, and do not start the M5→M4 integration, without
-a new owner directive.
+The owner-approved product is one connected AI-assisted production Studio:
+personal studio first (one operator/active channel), architected for reusable
+multi-channel/platform capability, with SaaS potential preserved but no
+premature teams, multi-tenancy or billing. Follow `docs/product/` for the
+product contract and required order: P0 direction → P1 Studio shell → P2
+M1–M4 connected workspace → P3 M5 integration → P4 M6 distribution (separate
+authorization) → P5 second-format validation/expansion.
+
+M0 v2.2 remains the controlling engineering specification. M1–M4 backend
+engine is implemented; the Studio GUI is not yet built. M5 source is
+recovered but not integrated. M6 publishing and later reliability/expansion
+are not started. Do not skip P1/P2 to start M5, and do not begin M6 without
+separate explicit owner authorization.
 
 ## How to make and document changes
 
