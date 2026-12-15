@@ -11,13 +11,22 @@ committed report, or (c) explicitly labelled as a directive-recorded claim.
 
 ## 1. Project in one screen
 
-An FFmpeg-centred AI video production pipeline: idea → script → scene
-breakdown → creative assets (characters/voice/references) → deterministic
-timeline + render → (future) QA/approval → (future) YouTube publishing.
-Zero-cost by design: SQLite (WAL) as the sole authoritative store, embedded
-LangGraph for workflow checkpoints, mock/manual provider lanes only, paid
-operations structurally blocked. Human approval precedes distribution;
-character identity, media provenance and rights tracking are foundational.
+A connected AI-assisted video production Studio: brief → script/plan →
+creative assets → assembly/render → QA/revision → render-specific approval
+→ distribution eligibility. The first delivery is a personal studio for one
+operator and one active channel, architected for reusable multi-channel and
+platform capability. Future SaaS is preserved as an option, not built now.
+
+The canonical backend is FFmpeg-centred and production-first: SQLite (WAL)
+is the sole authoritative store, embedded LangGraph manages execution
+checkpoints, provider lanes are mock/manual by default, paid operations are
+structurally blocked, and the operator retains editorial and publishing
+authority. The connected Studio UI is being built over the existing FastAPI
+application; it does not introduce a second backend or state store.
+
+The owner-approved product contract and required work order are in
+`docs/product/PRODUCT_VISION.md`, `PRODUCT_ARCHITECTURE.md`,
+`PRODUCT_PRINCIPLES.md`, `PRODUCT_ROADMAP.md` and `AGENT_GUIDE.md`.
 
 Controlling specification: M0 v2.2 (`docs/architecture/`,
 `docs/milestones/M0_REVIEW_PACKAGE.md`, `IMPLEMENTATION_ROADMAP.md`).
@@ -34,11 +43,16 @@ Controlling specification: M0 v2.2 (`docs/architecture/`,
   byte-identical preview assets. It is an animatic (stills + real audio mix
   + burned-in subtitles), not cinematic footage; all inputs are locally
   generated fixtures; rights are UNVERIFIED.
-- **M5 source is recovered but NOT integrated.** The archive contains
-  QA, review, revision and approval services plus a reconstructed host.
-  The 20/20 demo was independently reproduced and all 71 tests passed in
-  module-wise runs. The reconstructed host is schema-incompatible with M4;
-  adapt capabilities only. See `M5_RECOVERY_NOTICE.md`.
+- **M5 source is recovered but NOT integrated.** The recovered archive's
+  VS-1 demo was independently reproduced at 20/20 steps; its 71 tests passed
+  module-wise. A single-process full-suite run did not complete in the
+  inspection environment. M5's reconstructed host is schema-incompatible
+  with canonical M4; adapt capabilities only. See `M5_RECOVERY_NOTICE.md`.
+- **P0 product direction contract is recorded. P1 initial Studio shell is
+  staged on `product/personal-studio-direction`; its JavaScript syntax and
+  HTML selector checks pass. FastAPI runtime tests are authored but pending
+  execution in a complete dependency environment. P1 is not closed. P2 has
+  not started.
 - **M6 (YouTube publishing) not started. M7 not started.**
 
 ## 3. Layered architecture (where to look)
@@ -73,6 +87,7 @@ See README "Setup and verification" block. Minimal loop:
 pip install -r requirements.txt && pip install "pillow>=11,<12" && pip install -e .
 python -m avp.bootstrap
 uvicorn avp.service.main:create_app --factory --port 8000
+# → http://127.0.0.1:8000/studio/ (connected Studio UI; initial P1 shell)
 pytest
 python scripts/demo_vs1_render.py
 ```
@@ -108,19 +123,22 @@ network services needed. Rendering 60 s @ 12 fps ultrafast took seconds on
 
 See `docs/TECHNICAL_AUDIT.md` (A-01…A-06, R-01…R-04). Headlines:
 requirements.txt misses `pillow` (A-01); canonical README predates M4
-(A-02); M5 source recovered but not integrated (A-03); binary evidence not committed (A-04);
+(A-02); M5 source missing (A-03); binary evidence not committed (A-04);
 byte-level render determinism not achieved (A-05, accepted by design);
 single-process synchronous rendering (A-06, acceptable at sandbox scale).
 
-## 7. Next engineering tasks (in order)
+## 7. Next engineering tasks (in product order)
 
-1. **Complete A-01 verification** on a clean environment: install the
-   documented dependencies, run the full 202-test M4 suite and the VS1 demo.
-2. **P1 — Studio shell:** complete the connected dashboard and production
-   intake/detail flow; verify it against the actual FastAPI service.
-3. **P2 — Connected M1–M4 workspace:** expose content, creative assets,
-   assembly, render and preview through the same Studio UI.
-4. **P3 — M5 integration:** owner-authorized, but deliberately sequenced
-   after P1/P2. Adapt QA/review/revision/approval capabilities to M4's schema
-   and render registry; test checksum-bound approval and tamper rejection.
-5. **P4 — M6 distribution:** separate explicit owner authorization required.
+1. **Complete P1 Studio shell:** run the FastAPI static-route tests in a
+   complete dependency environment, verify packaging and exercise the
+   dashboard/create/open flow against a real local database.
+2. **Deliver P2 M1–M4 connected workspace:** expose idea/content planning,
+   creative assets, rights/provenance, timeline, render and preview workflows
+   through the same Studio UI.
+3. **Deliver P3 M5 QA/editorial gate:** use the recovered source as a
+   capability reference only; integrate into M4 after P1/P2, preserving
+   M4's schema, registries and render identity. The owner has authorized
+   this sequence; implementation remains a separate controlled change set.
+4. **P4 M6 distribution:** requires separate explicit owner authorization.
+5. **P5 second-format validation and expansion:** evidence-led; no premature
+   SaaS, teams, multi-tenancy, billing or multi-channel UI.
