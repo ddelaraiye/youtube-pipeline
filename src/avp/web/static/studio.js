@@ -301,25 +301,56 @@ async function openProduction(jobId) {
   history.replaceState(null, "", `#${encodeURIComponent(jobId)}`);
   $("#production-detail").innerHTML = '<div class="loading-state">Loading production…</div>';
   try {
-    const [job, events] = await Promise.all([
+    const [job, events, transitions] = await Promise.all([
       api(`/jobs/${encodeURIComponent(jobId)}`),
       api(`/jobs/${encodeURIComponent(jobId)}/events?limit=30`),
+      api(`/jobs/${encodeURIComponent(jobId)}/transitions`),
     ]);
     state.selectedJob = job;
-    renderProductionDetail(job, Array.isArray(events) ? events : []);
+    renderProductionDetail(
+      job,
+      Array.isArray(events) ? events : [],
+      Array.isArray(transitions) ? transitions : [],
+    );
   } catch (error) {
     $("#production-detail").innerHTML = emptyState("Could not open this production.", error.message);
     showToast(error.message, true);
   }
 }
 
-function renderProductionDetail(job, events) {
+function renderProductionDetail(job, events, transitions) {
   const tone = stateTone(job.current_state);
-  const eventMarkup = events.length ? events.map((event) => `
+  const eventMarkup = events.length ? events.map((event) => {
+    const detail = event.detail_json ? JSON.stringify(event.detail_json) : "";
+    return `
     <div class="event-item">
       <div class="event-title">${escapeHtml(String(event.operation || "Production event").replaceAll("_", " "))}</div>
       <div class="event-meta">${escapeHtml(event.outcome || "Recorded")} · ${escapeHtml(dateLabel(event.created_at))}</div>
-    </div>`).join("") : '<div class="empty-state">No activity has been recorded for this production yet.</div>';
+      ${detail ? `<div class="event-detail">${escapeHtml(detail)}</div>` : ""}
+    </div>`;
+  }).join("") : '<div class="empty-state">No activity has been recorded for this production yet.</div>';
+
+  const stages = [
+    ["INTAKE", "Brief"],
+    ["RESEARCH", "Research"],
+    ["SCRIPT", "Script"],
+    ["PLANNING", "Plan"],
+    ["ASSET_PRODUCTION", "Assets"],
+    ["RENDERING", "Render"],
+    ["QA", "QA"],
+    ["REVIEW", "Review"],
+    ["APPROVAL", "Approval"],
+    ["PUBLISH", "Release"],
+  ];
+  const currentStage = job.current_stage || "INTAKE";
+  const currentIndex = stages.findIndex(([key]) => key === currentStage);
+  const stageMarkup = stages.map(([key, label], index) => {
+    const completed = job.current_state === "PUBLISHED" || (currentIndex >= 0 && index < currentIndex);
+    const current = job.current_state !== "PUBLISHED" && index === currentIndex;
+    const stageClass = completed ? "done" : current ? "current" : "upcoming";
+    const stateText = completed ? "Passed" : current ? "Current stage" : "Upcoming";
+    return `<div class="stage-step ${stageClass}"><b>${String(index + 1).padStart(2, "0")}</b><strong>${label}</strong><small>${stateText}</small></div>`;
+  }).join("");
 
   $("#production-detail").innerHTML = `
     <div class="detail-heading">
@@ -335,6 +366,11 @@ function renderProductionDetail(job, events) {
       <div class="summary-item"><span>FORMAT</span><strong>${escapeHtml(profileLabel(job))} · v${escapeHtml(job.profile_version ?? "—")}</strong></div>
       <div class="summary-item"><span>CREATED</span><strong>${escapeHtml(dateLabel(job.created_at))}</strong></div>
     </div>
+    <section class="detail-card stage-card">
+      <h2>Pipeline progress</h2>
+      <div class="stage-track">${stageMarkup}</div>
+      <div class="detail-side-note">Progress is derived from the production's recorded stage. QA and distribution workspaces will become actionable in later product phases.</div>
+    </section>
     <div class="detail-grid">
       <section class="detail-card">
         <h2>Production brief</h2>
