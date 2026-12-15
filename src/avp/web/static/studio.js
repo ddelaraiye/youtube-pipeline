@@ -38,7 +38,7 @@ const STATE_LABELS = {
   PAUSED_ALLOWANCE_EXHAUSTED: "Paused · allowance",
 };
 
-const ATTENTION_STATES = new Set(["FAILED", "PAUSED_ALLOWANCE_EXHAUSTED", "REVISION_REQUIRED"]);
+const ATTENTION_STATES = new Set(["FAILED", "PAUSED_ALLOWANCE_EXHAUSTED", "REVISION_REQUIRED", "REJECTED"]);
 const TERMINAL_STATES = new Set(["PUBLISHED", "CANCELLED", "REJECTED", "FAILED", "ARCHIVED"]);
 
 async function api(path, options = {}) {
@@ -76,7 +76,7 @@ function profileLabel(job) {
 
 function stateTone(value) {
   if (value === "PUBLISHED" || value === "APPROVED" || value === "APPROVAL_VERIFIED") return "good";
-  if (ATTENTION_STATES.has(value)) return value === "FAILED" ? "danger" : "warning";
+  if (ATTENTION_STATES.has(value)) return ["FAILED", "REJECTED"].includes(value) ? "danger" : "warning";
   return "";
 }
 
