@@ -11,7 +11,7 @@ The canonical backend engine has M1–M4 implemented in `src/avp/`:
 - M3: characters, voice profiles, references, provider contracts, generation requests, rights and provenance.
 - M4: media inspection, subtitles, timelines, FFmpeg renders, render identity, invalidation and previews.
 
-**The product GUI was absent at the M1–M4 baseline.** The first P1 Studio shell is now implemented on `product/personal-studio-direction`; it is a thin static frontend served by the canonical FastAPI process. Its API-backed runtime test is authored but has not yet been executed in a complete dependency environment. The backend is an API and engine, not yet a completed connected studio experience. Engine completion must not be reported as product completion.
+**The product GUI was absent at the M1–M4 baseline.** The first P1 Studio shell is now implemented on `product/personal-studio-v1`; it is a thin static frontend served by the canonical FastAPI process. Its API-backed runtime test is authored but has not yet been executed in a complete dependency environment. The backend is an API and engine, not yet a completed connected studio experience. Engine completion must not be reported as product completion.
 
 M5 source has been recovered as a capability/reference implementation but is not integrated. M6 publishing has not started.
 
