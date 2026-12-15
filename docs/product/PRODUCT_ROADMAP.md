@@ -11,11 +11,24 @@ The canonical backend engine has M1–M4 implemented in `src/avp/`:
 - M3: characters, voice profiles, references, provider contracts, generation requests, rights and provenance.
 - M4: media inspection, subtitles, timelines, FFmpeg renders, render identity, invalidation and previews.
 
-**The product GUI does not exist yet.** The backend is an API and engine, not yet the connected studio experience described by the product vision. Engine completion must not be reported as product completion.
+**The product GUI was absent at the M1–M4 baseline.** The first P1 Studio shell is now implemented on `product/personal-studio-direction`; it is a thin static frontend served by the canonical FastAPI process. Its API-backed runtime test is authored but has not yet been executed in a complete dependency environment. The backend is an API and engine, not yet a completed connected studio experience. Engine completion must not be reported as product completion.
 
 M5 source has been recovered as a capability/reference implementation but is not integrated. M6 publishing has not started.
 
-## 2. Ordered delivery plan
+## 2. Delivery status
+
+| Product phase | Status | Evidence |
+|---|---|---|
+| P0 — Product direction contract | **Implemented on this branch** | Five product documents in `docs/product/`; root `AGENTS.md` links and enforces the work order |
+| P1 — Studio shell | **Initial implementation staged; runtime verification pending** | `src/avp/web/static/`; FastAPI `/studio/` mount; root redirect; package-data declaration; `tests/test_studio_ui.py`; JavaScript syntax and HTML selector checks passed |
+| P2 — M1–M4 connected workspace | Not started | — |
+| P3 — M5 QA/editorial integration | Source recovered; integration deliberately sequenced after P1/P2 | `M5_RECOVERY_NOTICE.md` |
+| P4 — M6 distribution | Not started; separate authorization required | — |
+| P5 — Second format and expansion | Not started | — |
+
+The P1 test file has not been run against the complete FastAPI application in this inspection environment because LangGraph is not installed here. Do not treat the static syntax/selector checks as a backend integration pass.
+
+## 3. Ordered delivery plan
 
 ### P0 — Product direction contract
 
@@ -31,6 +44,8 @@ Deliverables:
 ### P1 — Studio shell and production dashboard
 
 **Purpose:** make the existing application usable from one connected interface.
+
+Initial implementation now staged: a dark, responsive Studio shell with overview, production list/filter/search, create-production form, production detail/activity, system status, and explicit future-stage markers. Static assets are served from `/studio/` by the same FastAPI app. This is a first increment, not P1 completion.
 
 Build:
 - A coherent Studio shell and navigation.
