@@ -18,8 +18,9 @@ implementation milestones as delivered; no silent contract changes.
 
 ### Verification status
 - JavaScript syntax and HTML selector consistency checks passed.
-- FastAPI static-route tests are authored but have not yet been executed in
-  a complete dependency environment. P1 is not marked complete.
+- The FastAPI static mount/root redirect pattern passed a local smoke harness
+  with LangGraph import symbols stubbed; the complete application test still
+  awaits a full dependency environment. P1 is not marked complete.
 
 ## [3.0.0] - M3 Characters & Creative Providers
 
