@@ -26,7 +26,7 @@ M5 source has been recovered as a capability/reference implementation but is not
 | P4 — M6 distribution | Not started; separate authorization required | — |
 | P5 — Second format and expansion | Not started | — |
 
-A local smoke harness exercised the FastAPI static mount and root redirect with LangGraph import symbols stubbed; this validates the route pattern, not the complete application runtime. The committed P1 test file has not yet been run against the complete dependency environment because LangGraph is not installed in this inspection environment. Do not treat the static syntax/selector checks or stubbed smoke harness as a full backend integration pass.
+A local smoke harness exercised the FastAPI static mount and root redirect with LangGraph import symbols stubbed; this validates the route pattern, not the complete application runtime. The committed P1 test file (three tests) was run against a local M4 source snapshot with LangGraph import symbols stubbed: static serving/root redirect and the real jobs/profile/state/history API contract passed. The complete dependency environment and LangGraph execution runtime were not available, so this is not a full application or orchestration integration pass.
 
 ## 3. Ordered delivery plan
 
