@@ -34,10 +34,11 @@ Controlling specification: M0 v2.2 (`docs/architecture/`,
   byte-identical preview assets. It is an animatic (stills + real audio mix
   + burned-in subtitles), not cinematic footage; all inputs are locally
   generated fixtures; rights are UNVERIFIED.
-- **M5 is NOT recovered and NOT integrated.** Its recorded results
-  (20/20 demo steps, 71/71 tests against a reconstructed host) are
-  directive-recorded claims — see `M5_RECOVERY_NOTICE.md`. Do not cite them
-  as verified.
+- **M5 source is recovered but NOT integrated.** The archive contains
+  QA, review, revision and approval services plus a reconstructed host.
+  The 20/20 demo was independently reproduced and all 71 tests passed in
+  module-wise runs. The reconstructed host is schema-incompatible with M4;
+  adapt capabilities only. See `M5_RECOVERY_NOTICE.md`.
 - **M6 (YouTube publishing) not started. M7 not started.**
 
 ## 3. Layered architecture (where to look)
@@ -107,18 +108,19 @@ network services needed. Rendering 60 s @ 12 fps ultrafast took seconds on
 
 See `docs/TECHNICAL_AUDIT.md` (A-01…A-06, R-01…R-04). Headlines:
 requirements.txt misses `pillow` (A-01); canonical README predates M4
-(A-02); M5 source missing (A-03); binary evidence not committed (A-04);
+(A-02); M5 source recovered but not integrated (A-03); binary evidence not committed (A-04);
 byte-level render determinism not achieved (A-05, accepted by design);
 single-process synchronous rendering (A-06, acceptable at sandbox scale).
 
 ## 7. Next engineering tasks (in order)
 
-1. **Recover M5 source** (unblocks YTP-D01) — owner action, see
-   `M5_RECOVERY_NOTICE.md`.
-2. **Fix A-01** (add `pillow` to requirements/pyproject as approved task).
-3. **Plan the controlled M5→M4 integration** per YTP-D01: capability map,
-   reuse M4 persistence/render registry, integration tests proving
-   review → revise → invalidate → approve-against-checksum → tamper
-   rejection on a REAL M4 render. Planning only — integration itself needs
-   its own directive.
-4. Only after that: M6 planning (out of scope until directed).
+1. **Complete A-01 verification** on a clean environment: install the
+   documented dependencies, run the full 202-test M4 suite and the VS1 demo.
+2. **P1 — Studio shell:** complete the connected dashboard and production
+   intake/detail flow; verify it against the actual FastAPI service.
+3. **P2 — Connected M1–M4 workspace:** expose content, creative assets,
+   assembly, render and preview through the same Studio UI.
+4. **P3 — M5 integration:** owner-authorized, but deliberately sequenced
+   after P1/P2. Adapt QA/review/revision/approval capabilities to M4's schema
+   and render registry; test checksum-bound approval and tamper rejection.
+5. **P4 — M6 distribution:** separate explicit owner authorization required.

@@ -15,7 +15,7 @@ only and do not claim historical dates.
 | M2 | Content intelligence: ideas, profiles, versioned scripts, scene breakdown, routes, gated manifests | **Complete** — 43 M2 tests; re-verified in suite | `CHANGELOG.md` [2.0.0]; `M2_REPORT.md`; suite run | None open |
 | M3 | Characters & creative providers: character registry/versioning, references, voice profiles, generation-request lifecycle, rights/provenance | **Complete** — 49 M3 tests; re-verified in suite | `CHANGELOG.md` [3.0.0]; `M3_REPORT.md`; suite run | None open |
 | M4 | Media engineering & rendering: FFprobe inspection, timelines, audio mix, subtitles, FFmpeg render, render versioning, invalidation, previews | **Complete** — 51 M4 tests; suite reproduced 2026-12-14; **VS1 demo re-executed** producing a real playable animatic (1280×720@12fps, 60 s, H.264/AAC) with byte-identical previews | `M4_REPORT.md`; `scripts/demo_vs1_render.py`; `assets/vs1/README.md`; VERIFICATION_REPORT V-04/V-05 | Defect A-01 (`pillow` missing from requirements) recorded — fix via approved task, not silently |
-| M5 | QA, editorial review, revision, approval (capability/reference implementation per YTP-D01) | **Not integrated; source not recovered** | Directive-recorded claims only (20/20 demo steps, 71/71 tests against a reconstructed host) — `docs/source-record/M5_RECOVERY_NOTICE.md` | Recover M5 source; then plan + execute the YTP-D01 integration with integration tests proving review→revise→invalidate→approve-checksum→tamper-rejection on a real M4 render |
+| M5 | QA, editorial review, revision, approval (capability/reference implementation per YTP-D01) | **Source recovered; not integrated** | Recovered `M5_video_platform_source.zip`; 20/20 demo steps independently reproduced; 71/71 tests passed module-wise; host-schema incompatibility documented in `docs/source-record/M5_RECOVERY_NOTICE.md` | Capability map recorded in `M5_RECOVERY_NOTICE.md`; owner-authorized integration is sequenced after P1 Studio shell and P2 connected M1–M4 workspace. Then test review→revise→invalidate→approve-checksum→tamper-rejection on a real M4 render. Do not merge the reconstructed M5 host |
 | M6 | YouTube distribution | **Not started** | No source, no records | Explicitly out of scope until directed; YTP-D01 excludes it from the integration task |
 | M7 | Reliability, cost management, analytics, expansion | **Not started** | No source, no records | — |
 
@@ -28,7 +28,7 @@ only and do not claim historical dates.
 | M2 implementation | 2026-11-30 (M2 ZIP + `M2_REPORT.md` timestamps) | |
 | M3 implementation | 2026-11-30 (M3 ZIP + `M3_REPORT.md`) | |
 | M4 implementation + VS1 | 2026-11-30 (M4 ZIP + `M4_REPORT.md` + VS1 asset timestamps) | |
-| M5 | Unknown | Implementation environment not accessible; see recovery notice |
+| M5 | 2026-12-06 (archive member timestamp) | Archive timestamp only; not asserted as independently verified completion date. Source and demo recovered later from Library |
 | Repository establishment | 2026-12-14 | This repository; verification runs recorded in VERIFICATION_REPORT |
 
 ## Honesty notes
@@ -38,9 +38,10 @@ only and do not claim historical dates.
 2. The 202/202 suite result is an establishment-sandbox reproduction
    (pinned versions, ffmpeg 7.1.5, Python 3.12.16) — a real reproduction,
    not merely a restatement of the M4 report.
-3. M5 numbers in the directive are preserved as recorded claims; they are
-   not treated as verified and never will be until the source is recovered
-   and re-run.
+3. M5 source has now been recovered. Its VS-1 demo was independently
+   reproduced at 20/20 steps, and its 71 tests passed in module-wise runs.
+   A single-process full-suite run did not complete in this environment;
+   see `docs/source-record/M5_RECOVERY_NOTICE.md` for exact scope.
 4. "Complete" for M1–M4 means the recorded exit criteria were met and the
    cumulative suite passes today; it does not assert production readiness,
    production IAM, verified media rights, or cloud-scale rendering.

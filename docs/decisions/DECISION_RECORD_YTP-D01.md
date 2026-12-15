@@ -23,13 +23,21 @@
 
 ## Current implementation status of this decision
 
-- **Not started.** Repository establishment (this repository, 2026-12-14)
-  deliberately stops at preservation + verification.
-- **Blocked prerequisite:** the M5 source implementation is not present in
-  the accessible project archive. See
-  `docs/source-record/M5_RECOVERY_NOTICE.md`. Recovery of the M5 source tree
-  is the next engineering task; the integration planning follows only after
-  the real M5 code can be inspected.
+- **Not started.** Repository establishment stopped at preservation +
+  verification.
+- **Source recovered.** The M5 archive was found inside the Library's
+  `UNPACK.zip` → `Youtube-Pipeline.zip` nested archive chain. Its SHA-256,
+  independent demo/test results and host-compatibility findings are recorded
+  in `docs/source-record/M5_RECOVERY_NOTICE.md`.
+- **Capability map complete:** the recovered QA/review/revision/approval
+  source is mapped to M4's existing registries, persistence and render
+  identity in `docs/source-record/M5_RECOVERY_NOTICE.md`.
+- **Owner authorization:** the M5→M4 integration is authorized, but must
+  follow P1 (Studio shell) and P2 (connected M1–M4 workspace) in
+  `docs/product/PRODUCT_ROADMAP.md`. This sequence was reaffirmed on
+  2026-12-15.
+- The M5 reconstructed host and migration 001 must not be merged. No
+  integration has started.
 
 ## Provenance caveat
 
