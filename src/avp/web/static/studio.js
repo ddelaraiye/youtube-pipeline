@@ -204,6 +204,7 @@ function renderProfileOptions() {
     $("#create-production").disabled = true;
     return;
   }
+  $("#create-production").disabled = false;
   select.innerHTML = state.profiles.map((profile) =>
     `<option value="${escapeHtml(profile.profile_id)}" data-version="${escapeHtml(profile.version)}">${escapeHtml(profile.name || profile.profile_id)}</option>`
   ).join("");
