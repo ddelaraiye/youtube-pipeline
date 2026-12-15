@@ -50,7 +50,7 @@ Initial implementation now staged: a dark, responsive Studio shell with overview
 Build:
 - A coherent Studio shell and navigation.
 - Home / Productions view with real jobs, states, stage, blockers and recent activity.
-- Create-production flow using existing idea/job/profile APIs.
+- Create-production flow using the existing job/profile APIs; the brief is stored on the production record. The full M2 idea lifecycle is exposed in P2.
 - Production detail workspace with stage progression and a clear next action.
 - System status: API health, provider connection mode, allowance state and media-tool availability.
 - Useful empty, loading, error, paused and recovery states.
