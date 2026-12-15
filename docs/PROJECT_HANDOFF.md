@@ -49,7 +49,7 @@ Controlling specification: M0 v2.2 (`docs/architecture/`,
   inspection environment. M5's reconstructed host is schema-incompatible
   with canonical M4; adapt capabilities only. See `M5_RECOVERY_NOTICE.md`.
 - **P0 product direction contract is recorded. P1 initial Studio shell is
-  staged on `product/personal-studio-direction`; its JavaScript syntax and
+  staged on `product/personal-studio-v1`; its JavaScript syntax and
   HTML selector checks pass. FastAPI runtime tests are authored but pending
   execution in a complete dependency environment. P1 is not closed. P2 has
   not started.
