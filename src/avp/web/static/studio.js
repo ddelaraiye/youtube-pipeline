@@ -323,20 +323,47 @@ async function openProduction(jobId) {
   history.replaceState(null, "", `#${encodeURIComponent(jobId)}`);
   $("#production-detail").innerHTML = '<div class="loading-state">Loading production…</div>';
   try {
-    const [job, events] = await Promise.all([
+    const [job, events, transitions] = await Promise.all([
       api(`/jobs/${encodeURIComponent(jobId)}`),
       api(`/jobs/${encodeURIComponent(jobId)}/events?limit=30`),
+      api(`/jobs/${encodeURIComponent(jobId)}/transitions`),
     ]);
     state.selectedJob = job;
-    renderProductionDetail(job, Array.isArray(events) ? events : []);
+    renderProductionDetail(
+      job,
+      Array.isArray(events) ? events : [],
+      Array.isArray(transitions) ? transitions : [],
+    );
   } catch (error) {
     $("#production-detail").innerHTML = emptyState("Could not open this production.", error.message);
     showToast(error.message, true);
   }
 }
 
-function renderProductionDetail(job, events) {
+function renderProductionDetail(job, events, transitions) {
   const tone = stateTone(job.current_state);
+  const stageForState = {
+    IDEA: "INTAKE", RESEARCHING: "RESEARCH", SCRIPT_READY: "SCRIPT",
+    PLANNING: "PLANNING", ASSET_PRODUCTION: "ASSET_PRODUCTION",
+    RENDERING: "RENDERING", QA: "QA", REVIEW_REQUIRED: "REVIEW",
+    REVISION_REQUIRED: "REVIEW", APPROVED: "APPROVAL",
+    APPROVAL_VERIFIED: "PUBLISH", UPLOAD_PENDING: "PUBLISH",
+    UPLOADING: "PUBLISH", UPLOADED_PRIVATE: "PUBLISH",
+    SCHEDULED: "PUBLISH", PUBLISHED: "PUBLISH", REJECTED: "REVIEW",
+  };
+  const stoppedStates = new Set(["FAILED", "CANCELLED", "ARCHIVED", "PAUSED_ALLOWANCE_EXHAUSTED"]);
+  const stopTransition = stoppedStates.has(job.current_state)
+    ? [...transitions].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      .find((item) => item.to_state === job.current_state)
+    : null;
+  const lastActiveState = stopTransition?.from_state;
+  const currentStage = lastActiveState
+    ? stageForState[lastActiveState] || job.current_stage || "INTAKE"
+    : job.current_stage || stageForState[job.current_state] || "INTAKE";
+  const stageCaption = job.current_state === "FAILED" ? "Failed here"
+    : job.current_state === "PAUSED_ALLOWANCE_EXHAUSTED" ? "Paused here"
+    : job.current_state === "CANCELLED" ? "Stopped here"
+    : "Current stage";
   const eventMarkup = events.length ? events.map((event) => {
     const detail = event.detail_json ? JSON.stringify(event.detail_json) : "";
     return `
@@ -359,13 +386,12 @@ function renderProductionDetail(job, events) {
     ["APPROVAL", "Approval"],
     ["PUBLISH", "Release"],
   ];
-  const currentStage = job.current_stage || "INTAKE";
   const currentIndex = stages.findIndex(([key]) => key === currentStage);
   const stageMarkup = stages.map(([key, label], index) => {
     const completed = job.current_state === "PUBLISHED" || (currentIndex >= 0 && index < currentIndex);
     const current = job.current_state !== "PUBLISHED" && index === currentIndex;
     const stageClass = completed ? "done" : current ? "current" : "upcoming";
-    const stateText = completed ? "Passed" : current ? "Current stage" : "Upcoming";
+    const stateText = completed ? "Passed" : current ? stageCaption : "Upcoming";
     return `<div class="stage-step ${stageClass}"><b>${String(index + 1).padStart(2, "0")}</b><strong>${label}</strong><small>${stateText}</small></div>`;
   }).join("");
 
@@ -379,7 +405,7 @@ function renderProductionDetail(job, events) {
       <span class="state-pill ${tone}">${escapeHtml(stateLabel(job.current_state))}</span>
     </div>
     <div class="detail-summary">
-      <div class="summary-item"><span>CURRENT STAGE</span><strong>${escapeHtml(job.current_stage || "Not recorded")}</strong></div>
+      <div class="summary-item"><span>${stoppedStates.has(job.current_state) ? "LAST ACTIVE STAGE" : "CURRENT STAGE"}</span><strong>${escapeHtml(currentStage)}</strong></div>
       <div class="summary-item"><span>FORMAT</span><strong>${escapeHtml(profileLabel(job))} · v${escapeHtml(job.profile_version ?? "—")}</strong></div>
       <div class="summary-item"><span>CREATED</span><strong>${escapeHtml(dateLabel(job.created_at))}</strong></div>
     </div>
