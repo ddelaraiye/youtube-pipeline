@@ -171,6 +171,17 @@ h1 { margin: 9px 0 7px; color: #f1f4f8; font-size: clamp(27px, 3vw, 36px); font-
 .detail-card { padding: 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
 .detail-card h2 { margin: 0 0 15px; font-size: 13px; font-weight: 600; }
 .detail-summary { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-bottom: 14px; }
+.stage-card { margin-bottom: 14px; }
+.stage-track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.stage-step { display: flex; flex-direction: column; gap: 6px; min-height: 72px; padding: 10px; border: 1px solid var(--border-soft); border-radius: 8px; background: #141920; }
+.stage-step b { color: #778696; font-size: 8px; font-weight: 650; letter-spacing: .08em; }
+.stage-step strong { color: #c7d0da; font-size: 10px; font-weight: 600; }
+.stage-step small { margin-top: auto; color: #788695; font-size: 8px; }
+.stage-step.done { border-color: #355342; background: #17271f; }
+.stage-step.done b, .stage-step.done small { color: #82c9a2; }
+.stage-step.current { border-color: #527394; background: #1a2a3a; }
+.stage-step.current b, .stage-step.current small { color: var(--accent); }
+.event-detail { margin-top: 7px; color: #8493a2; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 8px; line-height: 1.5; overflow-wrap: anywhere; }
 .summary-item { padding: 13px; border: 1px solid var(--border-soft); border-radius: 9px; background: #141920; }
 .summary-item span { display: block; margin-bottom: 8px; color: #7e8b99; font-size: 8px; font-weight: 700; letter-spacing: .12em; }
 .summary-item strong { color: #e2e9f0; font-size: 11px; font-weight: 550; overflow-wrap: anywhere; }
@@ -241,6 +252,7 @@ h1 { margin: 9px 0 7px; color: #f1f4f8; font-size: clamp(27px, 3vw, 36px); font-
   .production-side { gap: 6px; }
   .production-row { padding: 11px; }
   .detail-summary { grid-template-columns: 1fr 1fr; }
+  .stage-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .field-grid { grid-template-columns: 1fr; gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
