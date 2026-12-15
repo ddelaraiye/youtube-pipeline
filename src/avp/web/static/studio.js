@@ -161,7 +161,6 @@ function renderJobs() {
   $$("[data-job-id]").forEach((button) => {
     button.addEventListener("click", () => openProduction(button.dataset.jobId));
   });
-  $$("[data-open-new]").forEach((button) => button.addEventListener("click", openNewProduction));
 }
 
 function renderSystem() {
@@ -359,7 +358,6 @@ $$("[data-view]").forEach((button) => button.addEventListener("click", () => {
   showView(button.dataset.view);
   history.replaceState(null, "", button.dataset.view === "overview" ? "#overview" : "#productions");
 }));
-$$("[data-open-new]").forEach((button) => button.addEventListener("click", openNewProduction));
 $$(".filter-button").forEach((button) => button.addEventListener("click", () => setFilter(button.dataset.filter)));
 $("#production-search").addEventListener("input", (event) => {
   state.query = event.target.value.trim();
@@ -374,10 +372,16 @@ $("#back-to-productions").addEventListener("click", () => {
   showView("productions");
 });
 
+document.addEventListener("click", (event) => {
+  const trigger = event.target.closest("[data-open-new]");
+  if (trigger) openNewProduction();
+});
+
 const initialJobId = decodeURIComponent(location.hash.slice(1));
 if (initialJobId && !["overview", "productions"].includes(initialJobId)) {
-  openProduction(initialJobId);
+  showView("detail");
+  loadStudio().then(() => openProduction(initialJobId));
 } else {
   showView(initialJobId === "productions" ? "productions" : "overview");
+  loadStudio();
 }
-loadStudio();
