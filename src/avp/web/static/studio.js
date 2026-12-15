@@ -4,6 +4,7 @@ const state = {
   providers: null,
   health: null,
   mediaTools: null,
+  jobsError: null,
   selectedJob: null,
   filter: "all",
   query: "",
@@ -142,6 +143,14 @@ function emptyState(title, message, action = false) {
 
 function renderJobs() {
   const jobs = state.jobs;
+  if (state.jobsError) {
+    $("#metric-total").textContent = "—";
+    $("#metric-active").textContent = "—";
+    $("#metric-attention").textContent = "—";
+    $("#recent-productions").innerHTML = emptyState("Productions unavailable.", state.jobsError);
+    $("#all-productions").innerHTML = emptyState("Productions unavailable.", state.jobsError);
+    return;
+  }
   const active = jobs.filter((job) => !TERMINAL_STATES.has(job.current_state) && !ATTENTION_STATES.has(job.current_state));
   const attention = jobs.filter((job) => ATTENTION_STATES.has(job.current_state));
   $("#metric-total").textContent = jobs.length;
@@ -237,6 +246,7 @@ async function loadStudio() {
   ]);
   state.health = results[0].status === "fulfilled" ? results[0].value : null;
   state.jobs = results[1].status === "fulfilled" && Array.isArray(results[1].value) ? results[1].value : [];
+  state.jobsError = results[1].status === "rejected" ? results[1].reason.message : null;
   state.profiles = results[2].status === "fulfilled" && Array.isArray(results[2].value) ? results[2].value : [];
   state.providers = results[3].status === "fulfilled" ? results[3].value : null;
   state.mediaTools = results[4].status === "fulfilled" ? results[4].value : null;
