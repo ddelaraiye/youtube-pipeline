@@ -59,9 +59,9 @@
 
         <div class="metric-grid">
           <article class="metric-card">
-            <div class="metric-label">TOTAL PRODUCTIONS</div>
+            <div class="metric-label">PRODUCTIONS LOADED</div>
             <div class="metric-value" id="metric-total">—</div>
-            <div class="metric-foot">Recorded in your studio</div>
+            <div class="metric-foot">Latest records from your studio</div>
           </article>
           <article class="metric-card">
             <div class="metric-label">IN PROGRESS</div>
@@ -165,16 +165,8 @@
       <input class="text-input" id="production-title" name="title" maxlength="200" required placeholder="e.g. The last light over Accra">
       <label class="field-label" for="production-brief">What is this video about?</label>
       <textarea class="text-input text-area" id="production-brief" name="idea_text" rows="4" placeholder="Describe the idea, story or question you want the video to explore."></textarea>
-      <div class="field-grid">
-        <div>
-          <label class="field-label" for="production-profile">Production format</label>
-          <select class="text-input" id="production-profile" name="profile_id" required><option value="">Loading formats…</option></select>
-        </div>
-        <div>
-          <label class="field-label" for="production-language">Working language</label>
-          <input class="text-input" id="production-language" value="English" disabled>
-        </div>
-      </div>
+      <label class="field-label" for="production-profile">Production format</label>
+      <select class="text-input" id="production-profile" name="profile_id" required><option value="">Loading formats…</option></select>
       <div class="profile-hint" id="profile-hint">Choose a format to see its production settings.</div>
       <div class="form-error" id="form-error" role="alert"></div>
       <div class="modal-actions">
