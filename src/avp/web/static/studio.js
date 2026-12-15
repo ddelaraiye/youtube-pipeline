@@ -188,9 +188,10 @@ function renderSystem() {
   $("#db-status").className = online && state.health.wal_mode ? "good-text" : "warning-text";
 
   const media = state.mediaTools || {};
-  const mediaValues = Object.values(media);
-  const mediaReady = mediaValues.some((value) => typeof value === "string" && value.length > 0);
-  $("#media-status").textContent = mediaReady ? "Tools detected" : "Not confirmed";
+  const mediaCount = [media.ffmpeg_version, media.ffprobe_version].filter(Boolean).length;
+  $("#media-status").textContent = mediaCount === 2
+    ? "FFmpeg + ffprobe" : mediaCount === 1 ? "Partial" : "Unavailable";
+  $("#media-status").className = mediaCount === 2 ? "good-text" : "warning-text";
 
   const providerNote = state.providers?.note || "";
   $("#provider-status").textContent = providerNote.toLowerCase().includes("mock")
