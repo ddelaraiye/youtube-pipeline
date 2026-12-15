@@ -18,9 +18,10 @@ implementation milestones as delivered; no silent contract changes.
 
 ### Verification status
 - JavaScript syntax and HTML selector consistency checks passed.
-- The FastAPI static mount/root redirect pattern passed a local smoke harness
-  with LangGraph import symbols stubbed; the complete application test still
-  awaits a full dependency environment. P1 is not marked complete.
+- Three P1 tests passed in a local M4 source snapshot with LangGraph import
+  symbols stubbed: static serving/root redirect and the actual jobs/profile/
+  state/history API contract. Full dependency and orchestration verification
+  still awaits a complete environment. P1 is not marked complete.
 
 ## [3.0.0] - M3 Characters & Creative Providers
 
