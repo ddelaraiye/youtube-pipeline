@@ -10,7 +10,7 @@ controlling specifications and the verification evidence — not a rebuild.
 | Area | Path | Status |
 |---|---|---|
 | **M4 — canonical application (M1–M4 cumulative)** | `src/avp/`, `migrations/`, `tests/`, `scripts/` | Canonical. Migrations 0001–0006; 202/202 tests reproduced 2026-12-14 |
-| M5 — QA & approval capability/reference implementation | *not yet recovered* — see `docs/source-record/M5_RECOVERY_NOTICE.md` | Reference only; **NOT integrated** with M4 |
+| M5 — QA & approval capability/reference implementation | Recovered in Library; see `docs/source-record/M5_RECOVERY_NOTICE.md` | Reference only; **NOT integrated** with M4 |
 | M0 v2.2 — controlling specification | `docs/architecture/`, `docs/milestones/`, `docs/verification/` | Controlling architecture, data model, state machine, provider contracts |
 | Owner-approved decision YTP-D01 | `docs/decisions/DECISION_RECORD_YTP-D01.md` | M4 stays canonical; M5 capabilities integrate INTO M4 |
 | Conversation records (decision provenance) | `docs/source-record/CONVERSATION_RECORD_*.md/.txt` | Original exports; unmodified |
