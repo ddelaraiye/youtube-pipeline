@@ -3,6 +3,24 @@
 All notable changes to the AI Video Production System. This file documents
 implementation milestones as delivered; no silent contract changes.
 
+## [Unreleased] — Personal Studio productisation
+
+### Added
+- **P0 product direction contract:** owner-approved vision, architecture,
+  principles, roadmap and agent guide under `docs/product/`. Personal Studio
+  first; reusable platform architecture; SaaS infrastructure deferred.
+- **P1 Studio shell (initial increment):** a responsive local web interface
+  served by the canonical FastAPI application at `/studio/`, with overview,
+  production list/search/filter, create-production form, production detail,
+  event activity and system status. Browser actions use existing API routes;
+  SQLite remains the only production-state authority.
+- **Studio static asset packaging** and route smoke tests.
+
+### Verification status
+- JavaScript syntax and HTML selector consistency checks passed.
+- FastAPI static-route tests are authored but have not yet been executed in
+  a complete dependency environment. P1 is not marked complete.
+
 ## [3.0.0] - M3 Characters & Creative Providers
 
 Implemented per the owner's M3 authorization brief on top of M1 + M2
