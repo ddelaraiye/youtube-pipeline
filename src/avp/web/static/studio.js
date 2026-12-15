@@ -301,24 +301,19 @@ async function openProduction(jobId) {
   history.replaceState(null, "", `#${encodeURIComponent(jobId)}`);
   $("#production-detail").innerHTML = '<div class="loading-state">Loading production…</div>';
   try {
-    const [job, events, transitions] = await Promise.all([
+    const [job, events] = await Promise.all([
       api(`/jobs/${encodeURIComponent(jobId)}`),
       api(`/jobs/${encodeURIComponent(jobId)}/events?limit=30`),
-      api(`/jobs/${encodeURIComponent(jobId)}/transitions`),
     ]);
     state.selectedJob = job;
-    renderProductionDetail(
-      job,
-      Array.isArray(events) ? events : [],
-      Array.isArray(transitions) ? transitions : [],
-    );
+    renderProductionDetail(job, Array.isArray(events) ? events : []);
   } catch (error) {
     $("#production-detail").innerHTML = emptyState("Could not open this production.", error.message);
     showToast(error.message, true);
   }
 }
 
-function renderProductionDetail(job, events, transitions) {
+function renderProductionDetail(job, events) {
   const tone = stateTone(job.current_state);
   const eventMarkup = events.length ? events.map((event) => {
     const detail = event.detail_json ? JSON.stringify(event.detail_json) : "";
