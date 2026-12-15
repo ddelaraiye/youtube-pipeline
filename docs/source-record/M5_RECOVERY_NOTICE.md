@@ -178,8 +178,9 @@ YTP-D01 remains in force: M4 is the only canonical application; M5
 contributes capabilities, not a second host or database. M6 remains out of
 scope.
 
-The source-recovery prerequisite and capability map are now complete. The
-next step is owner review/authorization of this integration plan; implementation
-will then proceed in a separate, controlled M5→M4 change set. No M5 code,
-migration, runtime dependency or API has been merged into M4 during this
-recovery pass.
+The source-recovery prerequisite and capability map are complete. The owner
+has authorized the M5→M4 integration **after P1 and P2** in
+`docs/product/PRODUCT_ROADMAP.md`: first deliver the Studio shell, then expose
+the existing M1–M4 production workflow through that Studio. Integration will
+then proceed in a separate, controlled change set. No M5 code, migration,
+runtime dependency or API has been merged into M4 during this recovery pass.
