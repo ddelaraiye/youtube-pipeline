@@ -5,7 +5,7 @@ from __future__ import annotations
 def test_studio_home_and_static_assets_are_served(client):
     page = client.get("/studio/")
     assert page.status_code == 200
-    assert "AVP" in page.text and "Your production desk" in page.text
+    assert "AVP" in page.text and "YOUR PRODUCTION DESK" in page.text
     assert 'id="new-production-dialog"' in page.text
 
     script = client.get("/studio/studio.js")
