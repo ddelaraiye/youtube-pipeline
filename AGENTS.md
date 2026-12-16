@@ -33,8 +33,9 @@ principles and roadmap in `docs/product/`.
 
 - Every change keeps the full suite green: `pytest` → 202 baseline tests
   (59 M1 + 43 M2 + 49 M3 + 51 M4); the product branch additionally carries
-  4 Studio tests and 1 cross-thread regression test (207 total on
-  `product/personal-studio-v1`). Add tests for new behaviour.
+  4 Studio shell tests, 1 cross-thread regression test, 1 asset-file serving
+  test, 7 P2 workspace journey tests and 1 P2 workspace marker test
+  (216 total on `product/personal-studio-v1`). Add tests for new behaviour.
 - Do not weaken a test to make it pass. If a contract must change, record a
   deliberate, owner-visible change in `CHANGELOG.md` (established practice:
   see CHANGELOG entries 2.0.0 and 3.0.0).
@@ -69,11 +70,12 @@ M1–M4 connected workspace → P3 M5 integration → P4 M6 distribution (separa
 authorization) → P5 second-format validation/expansion.
 
 M0 v2.2 remains the controlling engineering specification. M1–M4 backend
-engine is implemented. The initial P1 Studio shell is staged on the product
-branch; P1 verification and the P2 connected workspace remain open. M5 source
-is recovered but not integrated. M6 publishing and later reliability/expansion
-are not started. Do not skip P1/P2 to start M5, and do not begin M6 without
-separate explicit owner authorization.
+engine is implemented. The P1 Studio shell is verified on the product branch
+and the P2 M1–M4 connected workspace is implemented on it (workspace tabs,
+creative library, lifecycle actions, recovery — see `docs/product/PRODUCT_ROADMAP.md`
+§2). M5 source is recovered but not integrated. M6 publishing and later
+reliability/expansion are not started. Do not skip P3 to start M6, and do not
+begin M6 without separate explicit owner authorization.
 
 ## How to make and document changes
 

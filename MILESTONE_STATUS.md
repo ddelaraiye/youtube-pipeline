@@ -14,21 +14,26 @@ only and do not claim historical dates.
 | M1 | Production infrastructure: SQLite+WAL, state machine, asset registry, storage, FastAPI, embedded LangGraph, allowance guard, idempotency/recovery | **Complete** — 59 M1 tests; re-verified inside the 202-test suite on 2026-12-14 | `CHANGELOG.md` [1.0.0]; `scripts/demo_recovery.py`; suite run (VERIFICATION_REPORT V-03) | None open |
 | M2 | Content intelligence: ideas, profiles, versioned scripts, scene breakdown, routes, gated manifests | **Complete** — 43 M2 tests; re-verified in suite | `CHANGELOG.md` [2.0.0]; `M2_REPORT.md`; suite run | None open |
 | M3 | Characters & creative providers: character registry/versioning, references, voice profiles, generation-request lifecycle, rights/provenance | **Complete** — 49 M3 tests; re-verified in suite | `CHANGELOG.md` [3.0.0]; `M3_REPORT.md`; suite run | None open |
-| M4 | Media engineering & rendering: FFprobe inspection, timelines, audio mix, subtitles, FFmpeg render, render versioning, invalidation, previews | **Complete** — 51 M4 tests; suite reproduced 2026-12-14; **VS1 demo re-executed** producing a real playable animatic (1280×720@12fps, 60 s, H.264/AAC) with byte-identical previews | `M4_REPORT.md`; `scripts/demo_vs1_render.py`; `assets/vs1/README.md`; VERIFICATION_REPORT V-04/V-05 | A-01 corrected on the product branch and clean-install verified 2026-12-16 (fresh Python 3.12.16 venv, documented dependencies only, full suite 207 passed, VS1 reproduced with byte-identical previews) |
+| M4 | Media engineering & rendering: FFprobe inspection, timelines, audio mix, subtitles, FFmpeg render, render versioning, invalidation, previews | **Complete** — 51 M4 tests; suite reproduced 2026-12-14; **VS1 demo re-executed** producing a real playable animatic (1280×720@12fps, 60 s, H.264/AAC) with byte-identical previews | `M4_REPORT.md`; `scripts/demo_vs1_render.py`; `assets/vs1/README.md`; VERIFICATION_REPORT V-04/V-05 | A-01 corrected on the product branch and clean-install verified 2026-12-16 (fresh Python 3.12.16 venv, documented dependencies only, full suite passed, VS1 reproduced with byte-identical previews) |
 | M5 | QA, editorial review, revision, approval (capability/reference implementation per YTP-D01) | **Source recovered; not integrated** | Recovered `M5_video_platform_source.zip`; 20/20 demo steps independently reproduced; 71/71 tests passed module-wise; host-schema incompatibility documented in `docs/source-record/M5_RECOVERY_NOTICE.md` | Capability map recorded in `M5_RECOVERY_NOTICE.md`; owner-authorized integration is sequenced after P1 Studio shell and P2 connected M1–M4 workspace. Then test review→revise→invalidate→approve-checksum→tamper-rejection on a real M4 render. Do not merge the reconstructed M5 host |
 | M6 | YouTube distribution | **Not started** | No source, no records | Explicitly out of scope until directed; YTP-D01 excludes it from the integration task |
 | M7 | Reliability, cost management, analytics, expansion | **Not started** | No source, no records | — |
 
 Product phases (`docs/product/PRODUCT_ROADMAP.md`, outside the M0–M7 map):
-P0 direction approved. **P1 Studio shell is staged on branch
+P0 direction approved. **P1 Studio shell is implemented on branch
 `product/personal-studio-v1` (PR #3, draft) and was verified on
 2026-12-16**: clean Python 3.12.16 install of the documented dependencies,
-full suite 207 passed (202 baseline + 4 Studio + 1 cross-thread regression
-tests), VS1 reproduced with
+full suite passed at that point (207 tests), VS1 reproduced with
 byte-identical previews, interactive browser smoke test covering creation,
 filtering, detail navigation and error handling. Three defects found by
 that verification (A-07, A-08, A-09 — see `docs/TECHNICAL_AUDIT.md`) are
-fixed on the branch. P1 is not merged; P2 has not started.
+fixed on the branch. **P2 connected M1–M4 workspace was implemented on the
+same branch on 2026-12-16** (workspace tabs, creative library, lifecycle
+actions, recovery flows, one read-only backend endpoint) and is covered by
+service-boundary journey tests; the full suite passes at 216 tests
+including FFmpeg renders. Neither phase is merged; both await owner review
+on PR #3. P3 (M5 QA/editorial integration) and P4 (M6 distribution) remain
+out of scope and authorization-gated.
 
 ## Recorded completion dates (from evidence)
 

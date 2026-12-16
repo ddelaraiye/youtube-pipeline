@@ -58,8 +58,62 @@ implementation milestones as delivered; no silent contract changes.
   graceful degradation when the service is unreachable). Failed-production
   captions verified live; parallel first-paint burst clean after the A-09
   fix (100/100 requests 200).
-- P1 is **not merged**; PR #3 remains draft pending owner review. P2 has
-  not started.
+- P1 is **not merged**; PR #3 remains draft pending owner review.
+
+### P2 — connected M1–M4 production workspace (2026-12-16, same PR #3 branch)
+
+#### Added
+- **Production workspace tabs** in the Studio production detail:
+  Overview · Content · Creative assets · Assembly · Review, all served from
+  the canonical API (no browser-side state, no second database).
+- **Content workspace (Plan):** full M2 idea intake in the new-production
+  dialog (`POST /ideas` + `POST /ideas/{id}/jobs`), script generation /
+  versioned manual edit / approval, scene breakdown display, manifest build
+  + gated validation, and the embedded LangGraph content pipeline with
+  its documented checkpoint before manifest build and explicit resume.
+- **Creative-assets workspace (Create):** generation-request lifecycle
+  (create → validate → execute / import / retry / cancel) on connected
+  mock lanes and human-assisted import lanes; registered-asset grid with
+  checksums, provenance and inline image/audio/video playback; production
+  references; allowance visibility.
+- **Assembly workspace (Assemble):** subtitle registration with the strict
+  timing policy surfaced in the UI (measured/imported only), versioned
+  timeline build with audio tracks and burn-in subtitles, render request
+  + safe retry, render identity/checksum/command inspection, and FRAME /
+  PREVIEW_VIDEO previews tied to the exact render id.
+- **Review workspace (Review → Approve):** latest completed render playback
+  with identity/sha256/size evidence, approve and request-revision actions
+  recorded as state transitions with reasons, revision resumption into
+  Create or Assemble, approval verification; QA-report layers (M5) and
+  distribution (P4) explicitly marked as future.
+- **Creative library view:** characters + versioned revisions, voice
+  profiles, reference registration, rights records (CLEARED requires
+  evidence; PROHIBITED blocks generation) and the provider-lane
+  capability table.
+- **Lifecycle state machine in the UI:** per-state next-action bar
+  (Configure → Plan → Create → Assemble → Review → Approve), stopped-state
+  semantics preserved ("Failed here" / "Paused here" / "Archived here"),
+  paused-production resume to the recorded paused-from state, and
+  operation-level safe retries for failed renders/generation requests
+  that never discard completed upstream work.
+- **`GET /assets/{asset_id}/file`** — read-only serving of registered
+  asset bytes for inspection/playback over the SAME StorageBackend (no
+  second media store); checksum authority remains `GET /assets/{id}/content`.
+- **`tests/test_studio_workspace.py`** — 7 service-boundary tests walking
+  the operator journey through the same HTTP endpoints the browser calls:
+  idea intake linkage, content-pipeline checkpoint/resume, mock generation
+  + manual import into one registry, timeline/subtitle/FFmpeg render/
+  preview/review-approve/verify loop, paused-resume contract (including
+  the 409 BYPASS_BLOCKED on an invalid resume target), asset-file 404,
+  and the rights gate (PROHIBITED reference blocks a request with
+  RIGHTS_PROHIBITED).
+
+#### Verification status (P2)
+- Full suite **216 passed** (202 baseline + 4 Studio shell + 1 cross-thread
+  + 1 asset-file + 7 P2 workspace journey + 1 P2 marker test) in the same
+  clean environment, including FFmpeg renders (requires ffmpeg 7.1.5).
+- PR #3 stays **draft pending owner review**; M5 integration (P3) and M6
+  distribution (P4) remain out of scope and authorization-gated.
 
 ## [3.0.0] - M3 Characters & Creative Providers
 

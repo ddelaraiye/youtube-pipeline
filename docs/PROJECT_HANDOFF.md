@@ -49,17 +49,30 @@ Controlling specification: M0 v2.2 (`docs/architecture/`,
   module-wise. A single-process full-suite run did not complete in the
   inspection environment. M5's reconstructed host is schema-incompatible
   with canonical M4; adapt capabilities only. See `M5_RECOVERY_NOTICE.md`.
-- **P0 product direction contract is recorded. P1 initial Studio shell is
-  staged on `product/personal-studio-v1` (PR #3, draft). On 2026-12-16 a
-  clean Python 3.12.16 environment installed the documented dependencies
-  and the full branch suite passed: 207 tests (202 baseline + 4 Studio + 1
-  cross-thread regression),
-  the VS1 demonstration reproduced with byte-identical preview checksums,
-  and an interactive browser smoke test covered production creation,
-  filtering, detail navigation and error handling. Three defects found by
-  that verification (A-07 archived caption, A-08 test import path, A-09
-  cross-thread SQLite connections) are fixed on the branch. P1 is not
-  merged and remains draft pending owner review. P2 has not started.
+- **P0 product direction contract is recorded. P1 Studio shell is
+  implemented on `product/personal-studio-v1` (PR #3, draft) and verified:
+  on 2026-12-16 a clean Python 3.12.16 environment installed the documented
+  dependencies, the full branch suite passed (207 tests at that point), the
+  VS1 demonstration reproduced with byte-identical preview checksums, and
+  an interactive browser smoke test covered production creation, filtering,
+  detail navigation and error handling. Three defects found by that
+  verification (A-07 archived caption, A-08 test import path, A-09
+  cross-thread SQLite connections) are fixed on the branch.
+- **P2 connected M1–M4 workspace is implemented on the same branch
+  (2026-12-16), awaiting owner review on PR #3 (still draft).** The
+  production detail view is a tabbed workspace — Overview · Content ·
+  Creative assets · Assembly · Review — driving the canonical API; a
+  Creative library view manages characters, voice profiles, references,
+  rights and provider lanes; the new-production dialog performs full M2
+  idea intake; lifecycle actions cover pipeline run/resume, generation
+  request validate/execute/import/retry, timeline + subtitle assembly,
+  FFmpeg render + previews, review approve/revision, and paused-production
+  resume. One small backend addition: `GET /assets/{asset_id}/file`
+  (read-only storage view for browser playback; checksums remain on
+  `GET /assets/{id}/content`). The journey is covered by
+  `tests/test_studio_workspace.py` at the service boundary; the full suite
+  passes at 216 tests including FFmpeg renders. No second database, state
+  store, orchestration host or M5/M6 capability was introduced.
 - **M6 (YouTube publishing) not started. M7 not started.**
 
 ## 3. Layered architecture (where to look)
@@ -79,7 +92,8 @@ Controlling specification: M0 v2.2 (`docs/architecture/`,
 | Creative (M3) | `src/avp/creative/` | Characters (versioned, freeze rule §3.7), asset-backed references, voice profiles, generation-request lifecycle, rights taxonomy |
 | Media (M4) | `src/avp/media/` | FFprobe inspection + compatibility validation; versioned timelines; audio mix plans (loudnorm −16 LUFS); subtitles with strict timing policy (estimated timing REFUSED); FFmpeg render engine (`-xerror`, temp-path, ffprobe validation before registration); render identity = sha256(timeline hash + asset checksums + settings hash + ffmpeg version); dependency invalidation (8 change classes; full-re-encode honesty); previews tied to exact render id |
 | Orchestration | `src/avp/orchestration/` | Embedded LangGraph; checkpoints in separate file; nodes mutate state only via repos |
-| Service | `src/avp/service/` | FastAPI factory; 107 routes across M1–M4; consistent error envelope `{"error": {code, message, detail}}` |
+| Service | `src/avp/service/` | FastAPI factory; 108 routes across M1–M4 (incl. the Studio asset-file view); consistent error envelope `{"error": {code, message, detail}}` |
+| Studio UI | `src/avp/web/static/` | Vanilla ES-module frontend served at `/studio/` by the same FastAPI process; workspace tabs + creative library + lifecycle actions; no framework, no bundler, no browser-side state |
 
 DB tables added per milestone: 0001 core jobs/manifests/checkpoints/events,
 0002 assets, 0003 generation_jobs/usage/allowance_ledger, 0004 content
@@ -95,7 +109,7 @@ pip install -r requirements.txt
 pip install -e ".[dev]"
 python -m avp.bootstrap
 uvicorn avp.service.main:create_app --factory --port 8000
-# → http://127.0.0.1:8000/studio/ (connected Studio UI; initial P1 shell)
+# → http://127.0.0.1:8000/studio/ (connected Studio UI: P1 shell + P2 workspace)
 pytest
 python scripts/demo_vs1_render.py
 ```
@@ -140,18 +154,18 @@ single-process synchronous rendering (A-06, acceptable at sandbox scale).
 
 ## 7. Next engineering tasks (in product order)
 
-1. **Close P1 Studio shell:** owner review of the 2026-12-16 verification
-   evidence (suite, VS1 reproduction, browser smoke test); after acceptance,
-   merge PR #3. Remaining P1 follow-up for later phases: the ARCHIVED state
-   becomes reachable through the API only once the M5 QA capability adds the
+1. **Owner review of PR #3 (P1 + P2):** the branch now carries the verified
+   P1 shell and the implemented P2 connected workspace (suite 216 passed,
+   journey-tested at the service boundary). After owner acceptance, merge.
+   Remaining follow-up for later phases: the ARCHIVED state becomes
+   reachable through the API only once the M5 QA capability adds the
    REJECTED path (A-07's caption fix already covers it).
-2. **Deliver P2 M1–M4 connected workspace:** expose idea/content planning,
-   creative assets, rights/provenance, timeline, render and preview workflows
-   through the same Studio UI.
-3. **Deliver P3 M5 QA/editorial gate:** use the recovered source as a
+2. **Deliver P3 M5 QA/editorial gate:** use the recovered source as a
    capability reference only; integrate into M4 after P1/P2, preserving
    M4's schema, registries and render identity. The owner has authorized
    this sequence; implementation remains a separate controlled change set.
-4. **P4 M6 distribution:** requires separate explicit owner authorization.
-5. **P5 second-format validation and expansion:** evidence-led; no premature
+   The P2 Review tab already binds decisions to the exact render checksum,
+   which is the foundation M5 will extend.
+3. **P4 M6 distribution:** requires separate explicit owner authorization.
+4. **P5 second-format validation and expansion:** evidence-led; no premature
    SaaS, teams, multi-tenancy, billing or multi-channel UI.

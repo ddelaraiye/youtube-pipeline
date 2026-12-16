@@ -11,7 +11,7 @@ The canonical backend engine has M1–M4 implemented in `src/avp/`:
 - M3: characters, voice profiles, references, provider contracts, generation requests, rights and provenance.
 - M4: media inspection, subtitles, timelines, FFmpeg renders, render identity, invalidation and previews.
 
-**The product GUI was absent at the M1–M4 baseline.** The first P1 Studio shell is now implemented on `product/personal-studio-v1`; it is a thin static frontend served by the canonical FastAPI process. Its API-backed runtime test is authored but has not yet been executed in a complete dependency environment. The backend is an API and engine, not yet a completed connected studio experience. Engine completion must not be reported as product completion.
+**The product GUI was absent at the M1–M4 baseline.** The P1 Studio shell is now implemented and verified on `product/personal-studio-v1`: a thin static frontend served by the canonical FastAPI process at `/studio/`, covering overview, productions, creation, detail/activity and system status. P2 then connected the M1–M4 production capabilities through the same interface (see §2). The backend is an API and engine; the Studio is its operator surface.
 
 M5 source has been recovered as a capability/reference implementation but is not integrated. M6 publishing has not started.
 
@@ -20,13 +20,15 @@ M5 source has been recovered as a capability/reference implementation but is not
 | Product phase | Status | Evidence |
 |---|---|---|
 | P0 — Product direction contract | **Implemented on this branch** | Five product documents in `docs/product/`; root `AGENTS.md` links and enforces the work order |
-| P1 — Studio shell | **Initial implementation staged; runtime verification pending** | `src/avp/web/static/`; FastAPI `/studio/` mount; root redirect; package-data declaration; `tests/test_studio_ui.py`; JavaScript syntax and HTML selector checks passed |
-| P2 — M1–M4 connected workspace | Not started | — |
+| P1 — Studio shell | **Implemented and verified on this branch (2026-12-16)** | `src/avp/web/static/`; FastAPI `/studio/` mount; root redirect; package-data declaration; `tests/test_studio_ui.py`; clean-environment suite 207 passed, VS1 reproduced with byte-identical previews, interactive browser smoke test passed; defects A-07/A-08/A-09 fixed |
+| P2 — M1–M4 connected workspace | **Implemented on this branch (2026-12-16); awaiting owner review on PR #3** | `tests/test_studio_workspace.py` (7 journey tests: idea intake, checkpoint/resume pipeline, mock generation + import lanes, timeline/subtitle/FFmpeg render/preview/review loop, paused-resume, rights gate) + `tests/test_studio_ui.py::test_studio_p2_workspace_markers`; full suite 216 passed with FFmpeg renders |
 | P3 — M5 QA/editorial integration | Source recovered; integration deliberately sequenced after P1/P2 | `M5_RECOVERY_NOTICE.md` |
 | P4 — M6 distribution | Not started; separate authorization required | — |
 | P5 — Second format and expansion | Not started | — |
 
-A local smoke harness exercised the FastAPI static mount and root redirect with LangGraph import symbols stubbed; this validates the route pattern, not the complete application runtime. The three P1 test cases passed against a local M4 source snapshot with LangGraph import symbols stubbed and minimal fixture static assets: the static-serving/root-redirect path and the real jobs/profile/state/history API contract passed. The actual branch JavaScript syntax and HTML selector consistency were checked separately. The complete dependency environment and LangGraph execution runtime were not available, so this is not a full application or orchestration integration pass.
+P1 runtime verification completed on 2026-12-16 in a clean Python 3.12.16 environment: the full suite (207 tests at that point) passed, the VS1 demonstration reproduced with byte-identical preview checksums, and an interactive browser smoke test covered production creation, filtering, detail navigation and error handling. Three defects found by that verification (A-07, A-08, A-09 — see `docs/TECHNICAL_AUDIT.md`) are fixed on the branch.
+
+P2 was then implemented on the same branch (2026-12-16): the production detail view became a tabbed workspace (Overview · Content · Creative assets · Assembly · Review) driving the real M1–M4 endpoints; a Creative library view manages characters, voice profiles, references, rights and provider lanes; the new-production dialog performs full M2 idea intake; and lifecycle actions (pipeline run/resume, generation request validate/execute/retry/import, timeline + subtitle assembly, FFmpeg render + previews, review approve/revision, paused-production resume) are wired to the canonical API with one new backend endpoint (`GET /assets/{id}/file`, read-only storage view). The journey is covered at the service boundary by `tests/test_studio_workspace.py`; the full suite passes at 216 tests including FFmpeg renders. PR #3 stays draft pending owner review; M5 integration and M6 distribution remain out of scope.
 
 ## 3. Ordered delivery plan
 
@@ -45,7 +47,7 @@ Deliverables:
 
 **Purpose:** make the existing application usable from one connected interface.
 
-Initial implementation now staged: a dark, responsive Studio shell with overview, production list/filter/search, create-production form, production detail/activity, system status, and explicit future-stage markers. Static assets are served from `/studio/` by the same FastAPI app. This is a first increment, not P1 completion.
+Implemented and verified (2026-12-16): a dark, responsive Studio shell with overview, production list/filter/search, create-production form, production detail/activity, system status, and explicit future-stage markers. Static assets are served from `/studio/` by the same FastAPI app.
 
 Build:
 - A coherent Studio shell and navigation.
@@ -117,7 +119,7 @@ No public or scheduled publishing is implemented by this roadmap alone. M6 begin
 
 Run a second materially different format through the same engine and Studio. Fix demonstrated gaps. Only then consider additional production profiles, multi-channel UI, batch production, analytics, cloud storage/compute or SaaS infrastructure when evidence and a separate owner decision justify them.
 
-## 3. Work order
+## 4. Work order
 
 ```text
 P0 Product direction contract
@@ -130,7 +132,7 @@ P0 Product direction contract
 
 M1–M4 backend implementation is the foundation, not a reason to skip P1/P2. M5 is deliberately sequenced after the personal studio's core production journey is usable. M6 remains outside current authorization.
 
-## 4. Change control
+## 5. Change control
 
 - Product direction changes require an owner-visible decision; do not quietly replace the agreed product.
 - Each phase is delivered as a small, testable vertical increment.
