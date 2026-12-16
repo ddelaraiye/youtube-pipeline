@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sqlite3
+import threading
 
 import pytest
 
@@ -71,3 +72,27 @@ def test_jobs_profile_composite_fk(conn):
             " profile_version, title, current_state, current_stage, created_at,"
             " updated_at) VALUES ('job_bad2','chan_default','prof_action_cinematic',"
             "99,'x','IDEA','INTAKE','2026-11-29T00:00:00Z','2026-11-29T00:00:00Z')")
+
+
+def test_connection_is_usable_across_threads(settings):
+    # The FastAPI service runs sync dependency setup, endpoint execution and
+    # teardown on different anyio worker threads, so a request-scoped
+    # connection legitimately crosses threads. Before the fix the Studio's
+    # parallel first-paint fetches intermittently failed with
+    # "SQLite objects created in a thread can only be used in that same
+    # thread" (TECHNICAL_AUDIT.md A-08).
+    conn = connect(settings.db_path)
+    results: dict = {}
+
+    def worker():
+        try:
+            results["versions"] = migration_version(conn)
+        except Exception as exc:  # noqa: BLE001 - surfaced by the assert below
+            results["error"] = exc
+
+    thread = threading.Thread(target=worker)
+    thread.start()
+    thread.join()
+    assert "error" not in results, results.get("error")
+    assert len(results["versions"]) == 6
+    conn.close()
