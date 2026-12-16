@@ -16,14 +16,50 @@ implementation milestones as delivered; no silent contract changes.
   SQLite remains the only production-state authority.
 - **Studio static asset packaging** and route smoke tests.
 
+### Fixed
+- **A-09 — cross-thread SQLite connections caused intermittent 500s on the
+  Studio's parallel first-paint fetches.** `avp.db.connect` now passes
+  `check_same_thread=False`; request-scoped connections legitimately cross
+  FastAPI threadpool threads (dependency setup / endpoint / teardown).
+  Connections remain per-request; WAL and `busy_timeout=5000` unchanged.
+  Regression test added (`test_connection_is_usable_across_threads`).
+- **A-08 — `tests/test_generation_requests.py` imported `tests.conftest`,
+  which fails under the documented setup** (no `tests/__init__.py`; bare
+  `pytest` does not put the repository root on `sys.path`). Aligned with the
+  established sibling-import convention; no assertion changed.
+- **A-07 — Studio detail page showed "Current stage" for archived
+  productions.** The `ARCHIVED` state now renders the "Archived here" stage
+  caption, matching "Failed here" / "Paused here" / "Stopped here".
+  Regression test added (`test_studio_archived_productions_get_archived_caption`).
+- **A-01 — Pillow test dependency declared** (reconciled from PR #1 without
+  discarding the product branch's newer packaging configuration):
+  `pillow==11.3.0` added to the pinned `requirements.txt` test dependencies
+  and `Pillow>=11,<12` to the `dev` optional extra in `pyproject.toml`.
+  Pillow remains a test/fixture dependency, not an application runtime
+  dependency. The README setup block no longer instructs a manual Pillow
+  install.
+
 ### Verification status
-- JavaScript syntax and HTML selector consistency checks passed.
-- Three P1 tests passed in a local M4 source snapshot with LangGraph import
-  symbols stubbed and minimal fixture static assets: static serving/root
-  redirect and the actual jobs/profile/state/history API contract. The actual
-  branch JavaScript syntax and HTML selector consistency were checked
-  separately. Full dependency and orchestration verification still awaits a
-  complete environment. P1 is not marked complete.
+- **Full verification executed 2026-12-16 in a clean environment.** A fresh
+  Python 3.12.16 venv installed only the documented dependencies
+  (`pip install -r requirements.txt && pip install -e .`); the complete
+  suite passed: **207 tests (59 M1 + 43 M2 + 49 M3 + 51 M4 + 4 Studio + 1
+  cross-thread regression)**.
+- **VS1 demonstration re-executed** on the branch: 60 s 1280×720@12fps
+  H.264/AAC animatic, manifest validated, render COMPLETED, with both
+  preview assets **byte-identical** to the committed checksums in
+  `assets/vs1/SHA256SUMS.txt` (master render hash differs per accepted
+  A-05 non-determinism).
+- **Interactive browser smoke test passed** against a real local server:
+  production creation (dialog → 201 → detail view), list filtering
+  (all / in progress / needs attention / published / search), detail
+  navigation (stage track, brief, activity), error handling (empty-title
+  client validation, not-found empty state surfacing the server error,
+  graceful degradation when the service is unreachable). Failed-production
+  captions verified live; parallel first-paint burst clean after the A-09
+  fix (100/100 requests 200).
+- P1 is **not merged**; PR #3 remains draft pending owner review. P2 has
+  not started.
 
 ## [3.0.0] - M3 Characters & Creative Providers
 

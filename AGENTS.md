@@ -31,13 +31,16 @@ principles and roadmap in `docs/product/`.
 
 ## Testing requirements
 
-- Every change keeps the full suite green: `pytest` → 202 tests
-  (59 M1 + 43 M2 + 49 M3 + 51 M4). Add tests for new behaviour.
+- Every change keeps the full suite green: `pytest` → 202 baseline tests
+  (59 M1 + 43 M2 + 49 M3 + 51 M4); the product branch additionally carries
+  4 Studio tests and 1 cross-thread regression test (207 total on
+  `product/personal-studio-v1`). Add tests for new behaviour.
 - Do not weaken a test to make it pass. If a contract must change, record a
   deliberate, owner-visible change in `CHANGELOG.md` (established practice:
   see CHANGELOG entries 2.0.0 and 3.0.0).
 - Rendering tests require `ffmpeg`/`ffprobe` on PATH and the `pillow`
-  package (A-01 gap in `requirements.txt` until fixed by an approved task).
+  package (A-01's dependency declaration is corrected and clean-install
+  verified; see `docs/TECHNICAL_AUDIT.md`).
 - Idempotency matters: operation-key semantics (§6 of DATA_MODEL) are
   exercised by `test_operations_idempotency.py` — keep them intact.
 

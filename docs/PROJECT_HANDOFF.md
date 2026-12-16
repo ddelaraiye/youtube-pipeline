@@ -31,13 +31,14 @@ The owner-approved product contract and required work order are in
 Controlling specification: M0 v2.2 (`docs/architecture/`,
 `docs/milestones/M0_REVIEW_PACKAGE.md`, `IMPLEMENTATION_ROADMAP.md`).
 
-## 2. Implementation state (as verified 2026-12-14)
+## 2. Implementation state (as verified 2026-12-14; P1 branch re-verified 2026-12-16)
 
 - **M1–M4 implemented in `src/avp/`** (cumulative, migrations 0001–0006).
-  The full suite is **202 tests (59 M1 + 43 M2 + 49 M3 + 51 M4), all
+  The baseline suite is **202 tests (59 M1 + 43 M2 + 49 M3 + 51 M4), all
   passing** — reproduced in the establishment sandbox (Python 3.12.16,
-  ffmpeg 7.1.5, SQLite 3.53.1). Defect A-01: `requirements.txt` omits
-  `pillow`, which `tests/media_fixtures.py` imports.
+  ffmpeg 7.1.5, SQLite 3.53.1). A-01 (`pillow` missing from the declared
+  dependencies) is corrected on the product branch and clean-install
+  verified on 2026-12-16 (see `docs/TECHNICAL_AUDIT.md`).
 - **M4 VS1 demonstration reproduces.** `scripts/demo_vs1_render.py` runs
   end-to-end and produces the 60 s, 1280×720@12fps H.264/AAC animatic plus
   byte-identical preview assets. It is an animatic (stills + real audio mix
@@ -49,10 +50,16 @@ Controlling specification: M0 v2.2 (`docs/architecture/`,
   inspection environment. M5's reconstructed host is schema-incompatible
   with canonical M4; adapt capabilities only. See `M5_RECOVERY_NOTICE.md`.
 - **P0 product direction contract is recorded. P1 initial Studio shell is
-  staged on `product/personal-studio-v1`; its JavaScript syntax and
-  HTML selector checks pass. FastAPI runtime tests are authored but pending
-  execution in a complete dependency environment. P1 is not closed. P2 has
-  not started.
+  staged on `product/personal-studio-v1` (PR #3, draft). On 2026-12-16 a
+  clean Python 3.12.16 environment installed the documented dependencies
+  and the full branch suite passed: 207 tests (202 baseline + 4 Studio + 1
+  cross-thread regression),
+  the VS1 demonstration reproduced with byte-identical preview checksums,
+  and an interactive browser smoke test covered production creation,
+  filtering, detail navigation and error handling. Three defects found by
+  that verification (A-07 archived caption, A-08 test import path, A-09
+  cross-thread SQLite connections) are fixed on the branch. P1 is not
+  merged and remains draft pending owner review. P2 has not started.
 - **M6 (YouTube publishing) not started. M7 not started.**
 
 ## 3. Layered architecture (where to look)
@@ -84,7 +91,8 @@ intelligence, 0005 creative layer, 0006 `render_timelines`, `renders`,
 See README "Setup and verification" block. Minimal loop:
 
 ```bash
-pip install -r requirements.txt && pip install "pillow>=11,<12" && pip install -e .
+pip install -r requirements.txt
+pip install -e ".[dev]"
 python -m avp.bootstrap
 uvicorn avp.service.main:create_app --factory --port 8000
 # → http://127.0.0.1:8000/studio/ (connected Studio UI; initial P1 shell)
@@ -121,17 +129,22 @@ network services needed. Rendering 60 s @ 12 fps ultrafast took seconds on
 
 ## 6. Known defects and risks
 
-See `docs/TECHNICAL_AUDIT.md` (A-01…A-06, R-01…R-04). Headlines:
-requirements.txt misses `pillow` (A-01); canonical README predates M4
-(A-02); M5 source missing (A-03); binary evidence not committed (A-04);
+See `docs/TECHNICAL_AUDIT.md` (A-01…A-09, R-01…R-04). A-01's missing Pillow
+declaration is corrected on the product branch and clean-install verified
+(2026-12-16). P1 verification surfaced and fixed: archived-stage caption
+(A-07), test import path (A-08), cross-thread SQLite connections (A-09).
+Other headlines: canonical README predates M4 (A-02); M5 source recovered
+but not integrated (A-03); binary evidence not committed (A-04);
 byte-level render determinism not achieved (A-05, accepted by design);
 single-process synchronous rendering (A-06, acceptable at sandbox scale).
 
 ## 7. Next engineering tasks (in product order)
 
-1. **Complete P1 Studio shell:** run the FastAPI static-route tests in a
-   complete dependency environment, verify packaging and exercise the
-   dashboard/create/open flow against a real local database.
+1. **Close P1 Studio shell:** owner review of the 2026-12-16 verification
+   evidence (suite, VS1 reproduction, browser smoke test); after acceptance,
+   merge PR #3. Remaining P1 follow-up for later phases: the ARCHIVED state
+   becomes reachable through the API only once the M5 QA capability adds the
+   REJECTED path (A-07's caption fix already covers it).
 2. **Deliver P2 M1–M4 connected workspace:** expose idea/content planning,
    creative assets, rights/provenance, timeline, render and preview workflows
    through the same Studio UI.

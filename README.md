@@ -43,7 +43,7 @@ pip install -r requirements.txt                  # pinned versions; PyPI require
 pip install -e .                                 # Pillow test dependency is included in requirements.txt
 python -m avp.bootstrap                          # init DB + storage + default allowance
 uvicorn avp.service.main:create_app --factory --port 8000   # Studio: /studio/ · API: /docs · health: /health
-pytest                                           # 207 passed on this branch (59 M1 + 43 M2 + 49 M3 + 51 M4 + 4 studio)
+pytest                                           # 207 passed on this branch (59 M1 + 43 M2 + 49 M3 + 51 M4 + 4 studio + 1 cross-thread regression)
 python scripts/demo_vs1_render.py                # writes VS1_* artifacts (see assets/vs1/README.md)
 python scripts/demo_recovery.py                  # M1 recovery demo
 python scripts/demo_content_pipeline.py          # M2 pipeline demo
