@@ -260,7 +260,8 @@ function renderJobs() {
     ? filtered.map(productionRow).join("")
     : emptyState(jobs.length ? "No matching productions." : "Nothing in production yet.", jobs.length ? "Try another filter or search term." : "Your first production will appear here once you create it.", !jobs.length);
 
-  $("[data-job-id]").forEach((button) => {
+  const productionButtons = document.querySelectorAll("[data-job-id]");
+  productionButtons.forEach((button) => {
     button.addEventListener("click", () => openProduction(button.dataset.jobId));
   });
 }
