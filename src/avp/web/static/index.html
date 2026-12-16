@@ -20,13 +20,11 @@
       <nav class="primary-nav" aria-label="Main navigation">
         <button class="nav-item active" data-view="overview"><span class="nav-icon">⌂</span>Overview</button>
         <button class="nav-item" data-view="productions"><span class="nav-icon">▤</span>Productions</button>
+        <button class="nav-item" data-view="creative"><span class="nav-icon">◇</span>Creative library</button>
       </nav>
 
-      <div class="nav-label nav-label-spaced">PRODUCTION TOOLS</div>
-      <nav class="primary-nav" aria-label="Production tools">
-        <button class="nav-item nav-future" type="button" disabled><span class="nav-icon">◇</span>Creative library <span class="nav-tag">P2</span></button>
-        <button class="nav-item nav-future" type="button" disabled><span class="nav-icon">▧</span>Assembly <span class="nav-tag">P2</span></button>
-        <button class="nav-item nav-future" type="button" disabled><span class="nav-icon">✓</span>Review <span class="nav-tag">P3</span></button>
+      <div class="nav-label nav-label-spaced">UPCOMING</div>
+      <nav class="primary-nav" aria-label="Upcoming workspaces">
         <button class="nav-item nav-future" type="button" disabled><span class="nav-icon">↗</span>Distribution <span class="nav-tag">P4</span></button>
       </nav>
 
@@ -104,7 +102,7 @@
           <div class="pipeline-copy">
             <div class="eyebrow">THE PRODUCTION JOURNEY</div>
             <h2>From first idea to final cut.</h2>
-            <p>The Studio is being connected to the existing production engine in stages. Unavailable workspaces are clearly marked rather than simulated.</p>
+            <p>Every stage below is served by the same application engine — planning, creative assets, assembly, render and review now run inside the Studio.</p>
           </div>
           <div class="journey-steps" aria-label="Production journey">
             <span class="journey-step current"><b>01</b><small>Brief</small></span>
@@ -115,7 +113,7 @@
             <span class="journey-line"></span>
             <span class="journey-step"><b>04</b><small>Assembly</small></span>
             <span class="journey-line"></span>
-            <span class="journey-step upcoming"><b>05</b><small>Review</small></span>
+            <span class="journey-step"><b>05</b><small>Review</small></span>
             <span class="journey-line"></span>
             <span class="journey-step upcoming"><b>06</b><small>Release</small></span>
           </div>
@@ -147,6 +145,19 @@
         </section>
       </section>
 
+      <section class="view" id="creative-view">
+        <div class="page-heading compact-heading">
+          <div>
+            <div class="eyebrow">WORKSPACE / CREATIVE LIBRARY</div>
+            <h1>Creative library</h1>
+            <p class="page-subtitle">Characters, voices, reference material, rights and provider lanes shared across productions.</p>
+          </div>
+        </div>
+        <div id="creative-body">
+          <div class="loading-state">Loading creative library…</div>
+        </div>
+      </section>
+
       <section class="view" id="detail-view">
         <button class="back-link" id="back-to-productions">← Back to productions</button>
         <div id="production-detail">
@@ -159,22 +170,40 @@
   <dialog class="modal" id="new-production-dialog">
     <form id="new-production-form" method="dialog">
       <div class="modal-heading">
-        <div><div class="eyebrow">START SOMETHING</div><h2>New production</h2><p>Capture the idea. The Studio will keep its work and history together.</p></div>
+        <div><div class="eyebrow">START SOMETHING</div><h2>New production</h2><p>Capture the idea. The Studio keeps its work and history together in one production record.</p></div>
         <button class="icon-button" type="button" id="close-new" aria-label="Close">×</button>
       </div>
       <label class="field-label" for="production-title">Production title</label>
       <input class="text-input" id="production-title" name="title" maxlength="200" required placeholder="e.g. The last light over Accra">
       <label class="field-label" for="production-brief">What is this video about?</label>
-      <textarea class="text-input text-area" id="production-brief" name="idea_text" rows="4" placeholder="Describe the idea, story or question you want the video to explore."></textarea>
+      <textarea class="text-input text-area" id="production-brief" name="idea_text" rows="3" required placeholder="Describe the idea, story or question the video explores."></textarea>
+      <label class="field-label" for="production-audience">Who is this for?</label>
+      <input class="text-input" id="production-audience" name="intended_audience" maxlength="200" required placeholder="e.g. documentary viewers, 25-40">
+      <div class="field-grid">
+        <div>
+          <label class="field-label" for="production-language">Language</label>
+          <input class="text-input" id="production-language" name="language" maxlength="30" value="en" required>
+        </div>
+        <div>
+          <label class="field-label" for="production-duration">Target duration (seconds)</label>
+          <input class="text-input" id="production-duration" name="target_duration_seconds" type="number" min="1" step="1" placeholder="Optional">
+        </div>
+      </div>
       <label class="field-label" for="production-profile">Production format</label>
       <select class="text-input" id="production-profile" name="profile_id" required><option value="">Loading formats…</option></select>
       <div class="profile-hint" id="profile-hint">Choose a format to see its production settings.</div>
+      <label class="field-label" for="production-direction">Creative direction (optional)</label>
+      <textarea class="text-input text-area" id="production-direction" name="creative_direction" rows="2" placeholder="Tone, visual style, must-have beats…"></textarea>
       <div class="form-error" id="form-error" role="alert"></div>
       <div class="modal-actions">
         <button class="button button-quiet" type="button" id="cancel-new">Cancel</button>
         <button class="button button-primary" type="submit" id="create-production">Create production <span>→</span></button>
       </div>
     </form>
+  </dialog>
+
+  <dialog class="modal" id="workspace-dialog">
+    <div id="workspace-dialog-body"></div>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
