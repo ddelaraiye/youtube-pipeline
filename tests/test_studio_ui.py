@@ -26,6 +26,15 @@ def test_application_root_redirects_to_studio(client):
     assert response.headers["location"] == "/studio/"
 
 
+def test_studio_archived_productions_get_archived_caption(client):
+    script = client.get("/studio/studio.js").text
+    # Archived productions are stopped records: their stage caption must
+    # read "Archived here", not fall back to "Current stage" (defect fixed
+    # on the P1 branch; see TECHNICAL_AUDIT.md A-07).
+    assert 'job.current_state === "ARCHIVED" ? "Archived here"' in script
+    assert '"FAILED", "CANCELLED", "ARCHIVED", "PAUSED_ALLOWANCE_EXHAUSTED"' in script
+
+
 def test_studio_production_api_contract_pins_profile_and_exposes_history(client):
     profiles = client.get("/profiles").json()
     profile = next(item for item in profiles

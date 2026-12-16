@@ -106,7 +106,7 @@ function showToast(message, isError = false) {
 function showView(view) {
   $$(".view").forEach((section) => section.classList.toggle("active", section.id === `${view}-view`));
   $$(".nav-item[data-view]").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
-  $("#breadcrumb-current").textContent = view === "detail" ? "Production" : view === "overview" ? "Overview" : "Productions";
+  $("#breadcrumb-current").textContent = view === "detail" ? "Production" : view === "overview" ? "Overview" : view === "creative" ? "Creative library" : "Productions";
 }
 
 function jobMatchesFilter(job) {
@@ -363,6 +363,7 @@ function renderProductionDetail(job, events, transitions) {
   const stageCaption = job.current_state === "FAILED" ? "Failed here"
     : job.current_state === "PAUSED_ALLOWANCE_EXHAUSTED" ? "Paused here"
     : job.current_state === "CANCELLED" ? "Stopped here"
+    : job.current_state === "ARCHIVED" ? "Archived here"
     : "Current stage";
   const eventMarkup = events.length ? events.map((event) => {
     const detail = event.detail_json ? JSON.stringify(event.detail_json) : "";
