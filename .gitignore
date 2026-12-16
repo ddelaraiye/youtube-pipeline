@@ -8,9 +8,10 @@ __pycache__/
 build/
 dist/
 
-# Runtime data (production DB, checkpoints, media, logs)
+# Runtime data (production DB, checkpoints, media, logs) - anchored to
+# the repository root so the src/avp/media package is never shadowed
 data/*.sqlite3
 data/*.sqlite3-wal
 data/*.sqlite3-shm
-media/
-logs/
+/media/
+/logs/

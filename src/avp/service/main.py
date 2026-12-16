@@ -16,6 +16,7 @@ from avp.service.routes import router
 from avp.service.routes_m2 import router as router_m2
 from avp.service.routes_m3 import router as router_m3
 from avp.service.routes_m4 import router as router_m4
+from avp.service.routes_m5 import router as router_m5
 
 log_ = get_logger("avp.service")
 
@@ -51,6 +52,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(router_m2)
     app.include_router(router_m3)
     app.include_router(router_m4)
+    app.include_router(router_m5)
 
     # The Studio is a thin UI over this same application and API. Its static
     # assets are packaged with avp; browser code never accesses SQLite.

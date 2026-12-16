@@ -196,3 +196,29 @@ class SubtitleTimingError(AVPError):
     status = 422
     message = "No valid timing source for subtitles; production-ready output refused"
 
+
+# -- P3 / M5 QA, review, revision and approval ---------------------------------
+
+class ApprovalBlockedError(AVPError):
+    """An approval gate refused the decision: unresolved BLOCKER findings, an
+    unresolved revision against the render, or a FAILED latest QA report.
+    `extra` carries the ids that explain the refusal."""
+    code = "APPROVAL_BLOCKED"
+    status = 409
+    message = "Approval refused by the quality gate; see detail for the blockers"
+
+
+class ApprovalStateError(AVPError):
+    """An approval lifecycle transition is not allowed (e.g. verifying a
+    non-ACTIVE approval)."""
+    code = "APPROVAL_STATE_REJECTED"
+    status = 409
+    message = "Approval transition rejected by the approval lifecycle"
+
+
+class ApprovalVerificationFailed(AVPError):
+    """Consumption-time checksum/identity verification failed; the approval
+    has been invalidated (tamper rejection)."""
+    code = "APPROVAL_VERIFICATION_FAILED"
+    status = 422
+    message = "Approved render verification failed; approval invalidated"
