@@ -11,7 +11,8 @@ def test_health(client):
     assert body["schema_migrations"] == ["0001_core.sql", "0002_assets.sql",
                                          "0003_operations.sql",
                                          "0004_content_intelligence.sql",
-                                         "0005_creative_layer.sql", "0006_media_rendering.sql"]
+                                         "0005_creative_layer.sql", "0006_media_rendering.sql",
+                                         "0007_qa_editorial.sql"]
     assert body["paid_ops_enabled"] is False
 
 
