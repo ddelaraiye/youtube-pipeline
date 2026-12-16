@@ -35,16 +35,15 @@ inspection, versioned timelines, multi-track audio mixing, subtitle
 documents with strict timing policy, and an FFmpeg render engine with
 render-identity versioning, dependency invalidation and previews.
 
-## Setup and verification (verified 2026-12-14)
+## Setup and verification (baseline verified 2026-12-14; branch re-verified 2026-12-16)
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate    # Python 3.12+ (3.12.16 verified)
 pip install -r requirements.txt                  # pinned versions; PyPI required
-pip install "pillow>=11,<12"                     # KNOWN GAP: needed by tests/media_fixtures.py, missing from requirements.txt (see TECHNICAL_AUDIT.md A-01)
-pip install -e .
+pip install -e .                                 # Pillow test dependency is included in requirements.txt
 python -m avp.bootstrap                          # init DB + storage + default allowance
 uvicorn avp.service.main:create_app --factory --port 8000   # Studio: /studio/ · API: /docs · health: /health
-pytest                                           # 202 passed (59 M1 + 43 M2 + 49 M3 + 51 M4)
+pytest                                           # 207 passed on this branch (59 M1 + 43 M2 + 49 M3 + 51 M4 + 4 studio)
 python scripts/demo_vs1_render.py                # writes VS1_* artifacts (see assets/vs1/README.md)
 python scripts/demo_recovery.py                  # M1 recovery demo
 python scripts/demo_content_pipeline.py          # M2 pipeline demo
