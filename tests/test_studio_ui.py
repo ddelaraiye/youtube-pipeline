@@ -72,3 +72,27 @@ def test_studio_production_api_contract_pins_profile_and_exposes_history(client)
     events = client.get(f"/jobs/{job_id}/events?limit=30")
     assert history.status_code == 200 and history.json()
     assert events.status_code == 200 and isinstance(events.json(), list)
+
+
+def test_studio_p2_workspace_markers(client):
+    """P2: the production workspace, creative library and the real M1-M4
+    endpoints the browser calls must all be present in the shipped assets."""
+    page = client.get("/studio/").text
+    assert 'id="creative-view"' in page
+    assert 'id="workspace-dialog"' in page
+    assert 'data-view="creative"' in page
+    assert "Distribution" in page and "nav-future" in page
+
+    script = client.get("/studio/studio.js").text
+    assert "renderContentTab" in script and "renderAssetsTab" in script
+    assert "renderAssemblyTab" in script and "renderReviewTab" in script
+    assert "/content-pipeline" in script
+    assert "/generation-requests/" in script
+    assert "/timelines" in script and "/renders" in script
+    assert "/assets/" in script and "/file" in script
+    assert 'actor: "studio-operator"' in script
+    assert "PAUSED_ALLOWANCE_EXHAUSTED" in script
+    assert "async function loadCreative" in script
+
+    styles = client.get("/studio/studio.css").text
+    assert ".workspace-tabs" in styles and ".action-bar" in styles
