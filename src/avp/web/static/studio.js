@@ -605,17 +605,19 @@ function actionBar(job, transitions, data) {
     parts.push(button("render-new", "Render"));
     parts.push('<span class="action-note">Renders execute deterministically from the validated timeline; identical inputs reuse the completed render.</span>');
   } else if (current === "QA") {
-    parts.push(button("send-review", "Send to review"));
-    parts.push('<span class="action-note">Technical QA reports arrive with the P3 editorial integration; you can send the render to review now.</span>');
+    parts.push(button("qa-run", "Run QA on the latest render"));
+    parts.push(button("open-review", "Open review workspace", "button-quiet"));
+    parts.push(button("send-review", "Send to review", "button-quiet"));
+    parts.push('<span class="action-note">QA evaluates the actual rendered bytes and records an immutable report with findings. Blocking findings should be resolved or turned into a revision before review.</span>');
   } else if (current === "REVIEW_REQUIRED") {
     parts.push(button("open-review", "Open review"));
-    parts.push('<span class="action-note">Approve the current render or request a revision. Approval binds to the exact render checksum.</span>');
+    parts.push('<span class="action-note">Inspect the QA report and findings, then approve the current render or request a revision. Approval binds to the exact render checksum.</span>');
   } else if (current === "REVISION_REQUIRED") {
     parts.push(button("revision-resume", "Resume revision"));
     parts.push('<span class="action-note">Revision returns the production to Create or Assemble; upstream completed stages are preserved.</span>');
   } else if (current === "APPROVED") {
-    parts.push(button("approve-verify", "Verify approval"));
-    parts.push('<span class="action-note">Verification records that the approved render checksum was checked. Release stays authorization-gated (P4).</span>');
+    parts.push(button("approval-verify-active", "Verify approval"));
+    parts.push('<span class="action-note">Verification re-hashes the approved output bytes and checks the bound render identity in the Review workspace. Release stays authorization-gated (P4).</span>');
   } else if (current === "PAUSED_ALLOWANCE_EXHAUSTED") {
     const from = pausedFromState(transitions);
     parts.push(button("resume-production", from ? `Resume to ${stateLabel(from)}` : "Resume production"));
@@ -754,6 +756,12 @@ async function ensureTabData(tab) {
     ],
     review: [
       ["renders", `/jobs/${jobId}/renders`, { optional: true }],
+      ["qaReports", `/jobs/${jobId}/qa-reports`, { optional: true }],
+      ["findings", `/jobs/${jobId}/findings`, { optional: true }],
+      ["reviews", `/jobs/${jobId}/reviews`, { optional: true }],
+      ["revisions", `/jobs/${jobId}/revisions`, { optional: true }],
+      ["approvals", `/jobs/${jobId}/approvals`, { optional: true }],
+      ["gate", `/jobs/${jobId}/review-gate`, { optional: true }],
     ],
   };
   const plan = fetches[tab] || [];
@@ -1604,62 +1612,427 @@ async function viewRenderCommand(renderId) {
 
 /* ---------------------------- review tab ---------------------------- */
 
+const QA_OVERALL_TONE = { PASSED: "good", PASSED_WITH_WARNINGS: "warn", FAILED: "bad" };
+const CHECK_TONE = { PASS: "good", FAIL: "bad", WARN: "warn", UNASSESSED: "muted" };
+const SEVERITY_TONE = { BLOCKER: "bad", WARNING: "warn", INFO: "muted" };
+const REVIEW_ASPECT_FIELDS = [
+  ["story_coherence", "Story coherence"], ["visual_consistency", "Visual consistency"],
+  ["character_continuity", "Character continuity"], ["voice_quality", "Voice quality"],
+  ["audio_balance", "Audio balance"], ["pacing", "Pacing"],
+  ["subtitle_readability", "Subtitle readability"], ["overall_presentation", "Overall presentation"],
+];
+/* states in which the QA engine accepts a new report (mirror of the
+   server-side QA_RUN_STATES guard) */
+const QA_RUNNABLE_STATES = new Set(["PLANNING", "ASSET_PRODUCTION", "RENDERING",
+  "QA", "REVIEW_REQUIRED", "REVISION_REQUIRED"]);
+
+function selectedReviewRender() {
+  const ws = state.workspace;
+  const renders = (ws.data.review?.renders?.renders || []).filter((r) => r.status === "COMPLETED");
+  if (!renders.length) return null;
+  return renders.find((r) => r.render_id === ws.reviewRenderId) || renders[renders.length - 1];
+}
+
+function qaReportForRender(renderId) {
+  const reports = state.workspace.data.review?.qaReports?.qa_reports || [];
+  return reports.filter((r) => r.render_id === renderId).slice(-1)[0] || null;
+}
+
+function findingsForRender(renderId) {
+  return (state.workspace.data.review?.findings?.findings || [])
+    .filter((f) => f.render_id === renderId);
+}
+
 function renderReviewTab() {
   const ws = state.workspace;
   const job = ws.job;
-  const renders = ws.data.review?.renders || [];
-  const completed = renders.filter((render) => render.status === "COMPLETED");
-  const latest = completed[completed.length - 1] || null;
-  const decisions = ws.transitions.filter((item) => ["QA", "REVIEW", "APPROVAL", "PUBLISH"].includes(item.to_state) || ["QA", "REVIEW", "APPROVAL", "PUBLISH"].includes(item.from_state));
+  const data = ws.data.review || {};
+  const renders = (data.renders?.renders || []).filter((r) => r.status === "COMPLETED");
+  const render = selectedReviewRender();
+  const reports = (data.qaReports?.qa_reports || []).filter((r) => r.render_id === render?.render_id);
+  const findings = render ? findingsForRender(render.render_id) : [];
+  const reviews = (data.reviews?.reviews || []).filter((r) => r.render_id === render?.render_id);
+  const revisions = data.revisions?.revisions || [];
+  const approvals = data.approvals?.approvals || [];
+  const gate = data.gate && data.gate.render_id === render?.render_id ? data.gate : null;
 
-  const decisionButtons = [];
-  if (job.current_state === "QA") decisionButtons.push('<button class="button button-primary" data-action="send-review" type="button">Send to review</button>');
-  if (job.current_state === "REVIEW_REQUIRED") {
-    decisionButtons.push('<button class="button button-primary" data-action="review-approve" type="button">Approve this render</button>');
-    decisionButtons.push('<button class="button button-quiet" data-action="review-revision" type="button">Request revision</button>');
-  }
-  if (job.current_state === "REVISION_REQUIRED") decisionButtons.push('<button class="button button-primary" data-action="revision-resume" type="button">Resume revision</button>');
-  if (job.current_state === "APPROVED") decisionButtons.push('<button class="button button-primary" data-action="approve-verify" type="button">Verify approval</button>');
+  const selector = renders.length ? `
+    <div class="render-selector">
+      <label class="field-label" for="review-render-select">Render under review</label>
+      <select class="text-input" id="review-render-select" data-action-ignore>
+        ${renders.map((r) => `<option value="${escapeHtml(r.render_id)}" ${r.render_id === render.render_id ? "selected" : ""}>
+          ${escapeHtml(shortId(r.render_id))} · timeline v${escapeHtml(r.timeline_version)} · ${escapeHtml(dateLabel(r.created_at))}</option>`).join("")}
+      </select>
+    </div>` : "";
+
+  const renderCard = render ? `
+    <video class="review-player" src="/renders/${encodeURIComponent(render.render_id)}/file" controls preload="metadata"></video>
+    <div class="kv">
+      <span>RENDER ID</span><strong>${escapeHtml(render.render_id)}</strong>
+      <span>RENDER IDENTITY</span><strong>${escapeHtml(render.render_identity || "—")}</strong>
+      <span>OUTPUT SHA256</span><strong>${escapeHtml(render.output_sha256 || "—")}</strong>
+      <span>DURATION · SIZE</span><strong>${escapeHtml(secondsLabel(render.output_duration_seconds))} · ${escapeHtml(bytesLabel(render.output_file_size))}</strong>
+      <span>TIMELINE VERSION</span><strong>v${escapeHtml(render.timeline_version)}</strong>
+    </div>` : `<div class="empty-state">No completed render yet. Assemble and render in the Assembly tab first.</div>`;
+
+  const latest = qaReportForRender(render?.render_id);
+  const qaSummary = latest ? `
+    <div class="row-top" style="margin-bottom:8px">
+      <span class="pill ${QA_OVERALL_TONE[latest.overall_status] || "muted"}">${escapeHtml(latest.overall_status.replaceAll("_", " "))}</span>
+      <span class="row-meta-inline">${escapeHtml(latest.passed_count)} passed · ${escapeHtml(latest.warning_count)} warnings · ${escapeHtml(latest.failed_count)} failed · ${escapeHtml(latest.unassessed_count)} unassessed</span>
+    </div>
+    <div class="row-meta"><span>report ${escapeHtml(shortId(latest.report_id))}</span><span>policy ${escapeHtml(latest.policy_id)}@${escapeHtml(latest.policy_version)}</span><span>${escapeHtml(dateLabel(latest.created_at))}</span></div>
+    <div class="row-meta"><span>report sha256 ${escapeHtml(String(latest.report_sha256).slice(0, 16))}…</span><span>bound to ${escapeHtml(shortId(latest.render_identity))}… / ${escapeHtml(String(latest.output_sha256).slice(0, 12))}…</span></div>`
+    : '<div class="empty-state">No QA report for this render yet. Run QA to assess the actual output bytes.</div>';
+
+  const checkRows = latest ? latest.checks.map((check) => `
+    <div class="stack-row">
+      <div class="row-top">
+        <span class="row-title">${escapeHtml(check.title || check.check_id)}</span>
+        <span class="pill ${CHECK_TONE[check.status] || "muted"}">${escapeHtml(check.status)}</span>
+      </div>
+      <div class="row-meta"><span>${escapeHtml(check.category)}</span><span>${escapeHtml(check.message)}</span></div>
+    </div>`).join("") : "";
+
+  const openFindings = findings.filter((f) => ["OPEN", "ACKNOWLEDGED"].includes(f.status));
+  const findingRows = findings.length ? findings.map((f) => `
+    <div class="stack-row ${["OPEN", "ACKNOWLEDGED"].includes(f.status) ? "selected" : ""}">
+      <div class="row-top">
+        <span class="row-title">${escapeHtml(f.title)}</span>
+        <span class="pill ${SEVERITY_TONE[f.severity] || "muted"}">${escapeHtml(f.severity)}</span>
+        <span class="pill muted">${escapeHtml(f.status)}</span>
+      </div>
+      <div class="row-meta"><span>${escapeHtml(f.category)} · ${escapeHtml(f.check_id)}</span><span>${escapeHtml(f.message)}</span></div>
+      ${["OPEN", "ACKNOWLEDGED"].includes(f.status) ? `
+      <div class="row-actions">
+        ${f.status === "OPEN" ? `<button class="button button-quiet button-small" data-action="finding-ack" data-finding-id="${escapeHtml(f.finding_id)}" data-report-id="${escapeHtml(f.report_id)}" type="button">Acknowledge</button>` : ""}
+        <button class="button button-primary button-small" data-action="finding-resolve" data-finding-id="${escapeHtml(f.finding_id)}" data-report-id="${escapeHtml(f.report_id)}" type="button">Mark resolved</button>
+        ${f.severity !== "BLOCKER" ? `<button class="button button-quiet button-small" data-action="finding-waive" data-finding-id="${escapeHtml(f.finding_id)}" data-report-id="${escapeHtml(f.report_id)}" type="button">Waive with justification</button>` : ""}
+      </div>` : `<div class="row-meta"><span>${escapeHtml(f.resolution_note || "")}</span><span>${escapeHtml(f.resolved_by || "")} · ${escapeHtml(dateLabel(f.resolved_at))}</span></div>`}
+    </div>`).join("") : '<div class="empty-state">No findings recorded for this render.</div>';
+
+  const reviewRows = reviews.length ? reviews.map((review) => `
+    <div class="stack-row">
+      <div class="row-top">
+        <span class="row-title">${escapeHtml(review.decision ? review.decision.replaceAll("_", " ") : "Editorial observation")}</span>
+        <span class="pill ${review.decision === "APPROVE" ? "good" : review.decision === "REQUEST_REVISION" ? "warn" : "muted"}">${escapeHtml(review.reviewer)}</span>
+      </div>
+      <div class="row-meta">${review.notes ? `<span>${escapeHtml(review.notes)}</span>` : "<span>—</span>"}
+        <span>${escapeHtml(dateLabel(review.created_at))}</span></div>
+      ${review.observations ? `<div class="row-meta">${Object.entries(review.observations).filter(([, v]) => v).map(([k, v]) => `<span>${escapeHtml(k.replaceAll("_", " "))}: ${escapeHtml(v)}</span>`).join("")}</div>` : ""}
+    </div>`).join("") : '<div class="empty-state">No editorial reviews recorded for this render yet.</div>';
+
+  const revisionRows = revisions.length ? revisions.map((rev) => `
+    <div class="stack-row ${rev.status === "IN_PROGRESS" ? "selected" : ""}">
+      <div class="row-top">
+        <span class="row-title">${escapeHtml(rev.title)}</span>
+        <span class="pill ${rev.status === "COMPLETED" ? "good" : rev.status === "CANCELLED" ? "muted" : "warn"}">${escapeHtml(rev.status)}</span>
+        <span class="pill muted">${escapeHtml(rev.origin)}</span>
+      </div>
+      <div class="row-meta">
+        ${rev.source_render_id ? `<span>from ${escapeHtml(shortId(rev.source_render_id))}…</span>` : ""}
+        ${rev.resulting_render_id ? `<span>→ render ${escapeHtml(shortId(rev.resulting_render_id))}… (identity ${escapeHtml(String(rev.resulting_render_identity || "").slice(0, 12))}…)</span>` : ""}
+        ${rev.target_scope ? `<span>scope ${escapeHtml(rev.target_scope)}</span>` : ""}
+        ${rev.cancelled_reason ? `<span>cancelled: ${escapeHtml(rev.cancelled_reason)}</span>` : ""}
+        <span>${escapeHtml(dateLabel(rev.created_at))}</span>
+      </div>
+      <div class="row-meta">${escapeHtml(rev.description)}</div>
+      <div class="row-actions">
+        ${rev.status === "OPEN" && job.current_state === "REVISION_REQUIRED" ? `<button class="button button-primary button-small" data-action="revision-start" data-revision-id="${escapeHtml(rev.revision_id)}" type="button">Start revision</button>` : ""}
+        ${rev.status === "IN_PROGRESS" ? `<button class="button button-primary button-small" data-action="revision-complete" data-revision-id="${escapeHtml(rev.revision_id)}" type="button">Complete with a render</button>` : ""}
+        ${["OPEN", "IN_PROGRESS"].includes(rev.status) ? `<button class="button button-quiet button-small" data-action="revision-cancel" data-revision-id="${escapeHtml(rev.revision_id)}" type="button">Cancel</button>` : ""}
+      </div>
+    </div>`).join("") : '<div class="empty-state">No revision requests. Revisions preserve the previous render and its history.</div>';
+
+  const activeApproval = approvals.find((a) => a.render_id === render?.render_id && a.status === "ACTIVE");
+  const approvalRows = approvals.length ? approvals.map((approval) => `
+    <div class="stack-row ${approval.status === "ACTIVE" ? "selected" : ""}">
+      <div class="row-top">
+        <span class="row-title">${escapeHtml(shortId(approval.render_id))}…</span>
+        <span class="pill ${approval.status === "ACTIVE" ? "good" : "muted"}">${escapeHtml(approval.status)}</span>
+      </div>
+      <div class="row-meta">
+        <span>approver ${escapeHtml(approval.approver)}</span>
+        <span>${escapeHtml(dateLabel(approval.created_at))}</span>
+        <span>sha256 ${escapeHtml(String(approval.output_sha256).slice(0, 16))}…</span>
+        ${approval.qa_report_id ? `<span>QA ${escapeHtml(shortId(approval.qa_report_id))}…</span>` : "<span>no QA report</span>"}
+        ${approval.review_id ? `<span>review ${escapeHtml(shortId(approval.review_id))}…</span>` : ""}
+      </div>
+      ${approval.approval_note ? `<div class="row-meta"><span>${escapeHtml(approval.approval_note)}</span></div>` : ""}
+      ${approval.verified_at ? `<div class="row-meta"><span>verified ${escapeHtml(dateLabel(approval.verified_at))} against ${escapeHtml(String(approval.verified_sha256 || "").slice(0, 16))}…</span></div>` : ""}
+      ${approval.invalidated_reason ? `<div class="badge-note warn">${escapeHtml(approval.invalidated_reason)}</div>` : ""}
+      ${approval.status === "ACTIVE" ? `<div class="row-actions"><button class="button button-primary button-small" data-action="approval-verify" data-approval-id="${escapeHtml(approval.approval_id)}" type="button">Verify checksum now</button></div>` : ""}
+    </div>`).join("") : '<div class="empty-state">No approvals yet. Approval binds to the exact render identity and checksum.</div>';
+
+  const gateBlock = gate ? (gate.can_approve
+    ? '<div class="badge-note">Approval gate clear: no blocking findings, no open revision, latest QA report not failed.</div>'
+    : `<div class="badge-note warn">Approval gate blockers: <ul style="margin:6px 0 0 18px">${gate.blockers.map((b) => `<li>${escapeHtml(b.detail)}</li>`).join("")}</ul></div>`) : "";
 
   return `
+    <div class="render-selector">${selector}</div>
     <div class="workspace-grid">
       <section class="workspace-card">
         <h2>Render under review</h2>
-        <p class="card-sub">${latest ? `Latest completed render ${escapeHtml(shortId(latest.render_id))} — playback is served from the asset registry.` : "No completed render yet. Assemble and render in the Assembly tab first."}</p>
-        ${latest ? `
-          <video class="review-player" src="/renders/${encodeURIComponent(latest.render_id)}/file" controls preload="metadata"></video>
-          <div class="kv">
-            <span>RENDER ID</span><strong>${escapeHtml(latest.render_id)}</strong>
-            <span>RENDER IDENTITY</span><strong>${escapeHtml(latest.render_identity || "—")}</strong>
-            <span>OUTPUT SHA256</span><strong>${escapeHtml(latest.output_sha256 || "—")}</strong>
-            <span>DURATION · SIZE</span><strong>${escapeHtml(secondsLabel(latest.output_duration_seconds))} · ${escapeHtml(bytesLabel(latest.output_file_size))}</strong>
-            <span>TIMELINE VERSION</span><strong>v${escapeHtml(latest.timeline_version)}</strong>
-          </div>
-          <div class="card-actions">
-            <button class="button button-quiet button-small" data-action="preview-generate" data-render-id="${escapeHtml(latest.render_id)}" type="button">Generate frame preview</button>
-            <button class="button button-quiet button-small" data-action="render-command" data-render-id="${escapeHtml(latest.render_id)}" type="button">Inspect FFmpeg command</button>
-          </div>` : ""}
-        <div class="badge-note" style="margin-top:12px">Approval binds to the exact render checksum. A changed input produces a new render identity and invalidates any older approval. QA reports, findings and disclosure checks arrive with the P3 editorial integration.</div>
+        <p class="card-sub">${render ? `Playback and evidence come from the canonical render registry — the exact bytes a decision binds to.` : "Assemble a timeline and render it first."}</p>
+        ${renderCard}
+        <div class="card-actions">
+          ${render ? `<button class="button button-quiet button-small" data-action="preview-generate" data-render-id="${escapeHtml(render.render_id)}" type="button">Generate frame preview</button>
+          <button class="button button-quiet button-small" data-action="render-command" data-render-id="${escapeHtml(render.render_id)}" type="button">Inspect FFmpeg command</button>` : ""}
+        </div>
       </section>
       <section class="workspace-card">
-        <h2>Decision</h2>
-        <p class="card-sub">Operator decisions are recorded as state transitions with reasons.</p>
-        <div class="card-actions">${decisionButtons.join("") || '<span class="badge-note">No review decision is pending for this production right now.</span>'}</div>
-        <div class="kv" style="margin-top:14px">
-          <span>STATE</span><strong>${escapeHtml(stateLabel(job.current_state))}</strong>
-          <span>LIFECYCLE</span><strong>${escapeHtml(lifecycleFor(job.current_state))}</strong>
+        <h2>Quality assurance</h2>
+        <p class="card-sub">Automated checks evaluate the actual output bytes with FFprobe/FFmpeg measurements; results are immutable reports with findings.</p>
+        ${qaSummary}
+        <div class="card-actions">
+          ${render && QA_RUNNABLE_STATES.has(job.current_state) ? `<button class="button button-primary" data-action="qa-run" type="button">${latest ? "Re-run QA (new report)" : "Run QA"}</button>` : ""}
         </div>
-        <div class="stack-list" style="margin-top:12px">
-          ${decisions.length ? decisions.map((item) => `
-            <div class="stack-row">
-              <div class="row-top"><span class="row-title">${escapeHtml(item.from_state)} → ${escapeHtml(item.to_state)}</span>
-              <span class="pill muted">${escapeHtml(item.actor || "system")}</span></div>
-              <div class="row-meta">${transitionRowMeta(item)}</div>
-            </div>`).join("") : '<div class="empty-state">No review-stage decisions recorded yet.</div>'}
-        </div>
-        <div class="badge-note warn" style="margin-top:12px">Distribution (P4) is separately authorized. The Studio never uploads to external platforms.</div>
+        ${latest ? `<h3 class="sub-heading">Checks</h3><div class="stack-list">${checkRows}</div>` : ""}
       </section>
-    </div>`;
+    </div>
+    <section class="workspace-card">
+      <h2>Findings</h2>
+      <p class="card-sub">BLOCKER findings prevent approval. Warnings can be waived only with a recorded justification; resolution is forward-only and audited.</p>
+      ${openFindings.length ? `<div class="badge-note warn" style="margin-bottom:10px">${openFindings.length} unresolved finding(s) on this render.</div>` : ""}
+      <div class="stack-list">${findingRows}</div>
+    </section>
+    <div class="workspace-grid">
+      <section class="workspace-card">
+        <h2>Editorial review</h2>
+        <p class="card-sub">Human judgement — story, pacing, continuity — stays clearly separate from automated QA. Reviews are immutable.</p>
+        <div class="stack-list">${reviewRows}</div>
+        <div class="card-actions">
+          ${render ? `<button class="button button-quiet button-small" data-action="review-note" data-render-id="${escapeHtml(render.render_id)}" type="button">Record observations</button>` : ""}
+          ${job.current_state === "REVIEW_REQUIRED" && render ? `<button class="button button-primary button-small" data-action="review-approve" data-render-id="${escapeHtml(render.render_id)}" type="button">Approve this render</button>
+          <button class="button button-quiet button-small" data-action="review-revision" data-render-id="${escapeHtml(render.render_id)}" type="button">Request revision</button>` : ""}
+        </div>
+      </section>
+      <section class="workspace-card">
+        <h2>Revisions</h2>
+        <p class="card-sub">A revision tracks the correction work and links to the new render; the previous render is never overwritten.</p>
+        <div class="stack-list">${revisionRows}</div>
+      </section>
+    </div>
+    <section class="workspace-card">
+      <h2>Approval</h2>
+      <p class="card-sub">The approval binds to the exact render identity + checksum, the QA report and review that informed it, and who decided. A new render invalidates it.</p>
+      ${gateBlock}
+      <div class="card-actions">
+        ${gate && gate.can_approve && render ? `<button class="button button-primary" data-action="review-approve" data-render-id="${escapeHtml(render.render_id)}" type="button">Approve render ${escapeHtml(shortId(render.render_id))}…</button>` : ""}
+        ${activeApproval && job.current_state === "APPROVED" ? `<button class="button button-primary button-small" data-action="approval-verify" data-approval-id="${escapeHtml(activeApproval.approval_id)}" type="button">Verify approval against output bytes</button>` : ""}
+      </div>
+      <div class="stack-list" style="margin-top:12px">${approvalRows}</div>
+      <div class="badge-note" style="margin-top:12px">Distribution (P4) is separately authorized; the Studio never uploads to external platforms. Verification here is the consumption-time gate a publisher would call.</div>
+    </section>`;
+}
+
+async function runQAReport() {
+  const ws = state.workspace;
+  const render = selectedReviewRender();
+  if (!render) throw new Error("No completed render to assess.");
+  const timelines = (ws.data.assembly?.timelines?.timelines
+    || await api(`/jobs/${encodeURIComponent(ws.jobId)}/timelines`).then((r) => r.timelines).catch(() => []));
+  const latestTimeline = timelines[timelines.length - 1];
+  const scenes = latestTimeline
+    ? (await api(`/timelines/${encodeURIComponent(latestTimeline.timeline_id)}/content`)).scenes || []
+    : [];
+  const sceneIds = scenes.map((s) => s.scene_id);
+  const DISCLOSURE_CLASSES = [
+    ["NO_AI_CONTENT", "No AI-generated content in this scene"],
+    ["CLEARLY_UNREALISTIC_OR_STYLISED", "Clearly unrealistic / stylised (generally no disclosure)"],
+    ["REALISTIC_SYNTHETIC", "Realistic synthetic content (discloses)"],
+    ["AI_MUSIC_MAIN_FOCUS", "AI-generated music in main focus (discloses)"],
+    ["UNASSESSED", "Not assessed yet"],
+  ];
+  const declarationsHtml = sceneIds.length ? sceneIds.map((sceneId, index) => `
+    <div class="disclosure-row">
+      <div class="row-top"><span class="row-title">Scene ${escapeHtml(String(index + 1))}</span><span class="pill muted">${escapeHtml(shortId(sceneId))}</span></div>
+      <div class="field-inline"><label for="wf-disc-${index}">Content class</label>
+        <select class="text-input" id="wf-disc-${index}" name="disc_class_${index}">
+          ${DISCLOSURE_CLASSES.map(([value, label]) => `<option value="${value}" ${value === "UNASSESSED" ? "selected" : ""}>${escapeHtml(label)}</option>`).join("")}
+        </select></div>
+      <label class="check-row"><input type="checkbox" id="wf-disc-int-${index}" name="disc_int_${index}"> Disclosure intended for this scene</label>
+    </div>`).join("")
+    : '<div class="badge-note">No timeline scenes available; the QA report will record the disclosure assessment as not yet recorded.</div>';
+  openDialog({
+    title: "Run QA report",
+    intro: `QA evaluates the actual output of render ${shortId(render.render_id)}… against the default policy and records an immutable report. Per-scene AI-content declarations below follow the content-conditional disclosure rule (the engine applies the rule; it does not detect AI content).`,
+    submitLabel: "Run QA",
+    customHtml: declarationsHtml,
+    onSubmit: async () => {
+      const declarations = sceneIds.map((sceneId, index) => {
+        const cls = $(`#wf-disc-${index}`)?.value || "UNASSESSED";
+        return { scene_id: sceneId, content_class: cls,
+                 disclosure_intended: $(`#wf-disc-int-${index}`)?.checked || false };
+      }).filter((d) => d.content_class !== "UNASSESSED" || d.disclosure_intended);
+      const result = await api(`/jobs/${encodeURIComponent(ws.jobId)}/qa-reports`, {
+        method: "POST",
+        body: JSON.stringify({ render_id: render.render_id, disclosure_declarations: declarations }),
+      });
+      const report = result.report;
+      showToast(`QA report recorded: ${report.overall_status.replaceAll("_", " ").toLowerCase()}`
+        + ` (${report.failed_count} failed, ${report.warning_count} warnings).`,
+        report.overall_status === "FAILED");
+      await refreshWorkspace();
+    },
+  });
+}
+
+async function resolveFinding(findingId, reportId, toStatus) {
+  const needsNote = toStatus !== "ACKNOWLEDGED";
+  openDialog({
+    title: toStatus === "WAIVED" ? "Waive finding" : toStatus === "RESOLVED" ? "Resolve finding" : "Acknowledge finding",
+    intro: needsNote
+      ? "Resolution is forward-only and audited. A recorded justification is required."
+      : "Acknowledging records that you have seen the finding; it stays unresolved.",
+    submitLabel: toStatus === "WAIVED" ? "Waive" : toStatus === "RESOLVED" ? "Resolve" : "Acknowledge",
+    fields: [{ name: "note", label: needsNote ? "Justification (required)" : "Note (optional)", type: "textarea", rows: 3, required: needsNote }],
+    onSubmit: async (values) => {
+      await api(`/qa-reports/${encodeURIComponent(reportId)}/findings/${encodeURIComponent(findingId)}/resolution`, {
+        method: "POST", body: JSON.stringify({ to_status: toStatus, note: values.note || null }),
+      });
+      showToast(`Finding ${toStatus.toLowerCase()}.`);
+      await refreshWorkspace();
+    },
+  });
+}
+
+async function recordReviewNotes(renderId) {
+  openDialog({
+    title: "Record editorial observations",
+    intro: "Subjective human evaluation, kept separate from the automated QA report. Leave aspects empty when not assessed.",
+    submitLabel: "Record observations",
+    fields: [
+      { name: "notes", label: "Overall notes", type: "textarea", rows: 3 },
+      ...REVIEW_ASPECT_FIELDS.map(([name, label]) => ({ name, label: `${label} (optional)` })),
+    ],
+    onSubmit: async (values) => {
+      const observations = {};
+      for (const [name] of REVIEW_ASPECT_FIELDS) {
+        if (values[name]) observations[name] = values[name];
+      }
+      await api(`/jobs/${encodeURIComponent(state.workspace.jobId)}/reviews`, {
+        method: "POST",
+        body: JSON.stringify({ render_id: renderId, reviewer: "studio-operator",
+                               decision: null, notes: values.notes || null,
+                               observations: Object.keys(observations).length ? observations : null }),
+      });
+      showToast("Editorial observations recorded (immutable review history).");
+      await refreshWorkspace();
+    },
+  });
+}
+
+async function approveRender(renderId) {
+  await ensureTabData("review");
+  const gate = state.workspace.data.review?.gate;
+  const render = selectedReviewRender();
+  const target = renderId || render?.render_id;
+  openDialog({
+    title: "Approve render",
+    intro: render
+      ? `Approval binds to render ${target.slice(0, 14)}…, identity ${String(render.render_identity).slice(0, 16)}… and checksum ${String(render.output_sha256).slice(0, 16)}…. A new render invalidates it.`
+      : "No completed render found.",
+    submitLabel: "Approve",
+    fields: [
+      { name: "note", label: "Approval note (recorded with the decision)", placeholder: "e.g. reviewed cut 2, approved for release prep" },
+    ],
+    onSubmit: async (values) => {
+      await api(`/jobs/${encodeURIComponent(state.workspace.jobId)}/approvals`, {
+        method: "POST",
+        body: JSON.stringify({ render_id: target, approver: "studio-operator",
+                               note: values.note || null,
+                               review_observations: null }),
+      });
+      showToast("Render approved — the decision is bound to the exact checksum.");
+      await refreshWorkspace();
+    },
+  });
+}
+
+async function requestRevision(renderId) {
+  openDialog({
+    title: "Request revision",
+    intro: "Creates a revision request linked to this render and moves the production to REVISION_REQUIRED. The previous render and its history are preserved.",
+    submitLabel: "Request revision",
+    fields: [
+      { name: "title", label: "Summary", required: true, placeholder: "e.g. narration timing drifts in scene 2" },
+      { name: "description", label: "What needs to change?", type: "textarea", rows: 4, required: true },
+    ],
+    onSubmit: async (values) => {
+      await api(`/jobs/${encodeURIComponent(state.workspace.jobId)}/reviews`, {
+        method: "POST",
+        body: JSON.stringify({ render_id: renderId, reviewer: "studio-operator",
+                               decision: "REQUEST_REVISION",
+                               notes: values.title, revision_title: values.title,
+                               revision_description: values.description }),
+      });
+      showToast("Revision requested — the production returns to the work stage when you start it.");
+      await refreshWorkspace();
+    },
+  });
+}
+
+async function startRevision(revisionId) {
+  openDialog({
+    title: "Start revision",
+    intro: "Resumes the production into the affected stage through the approved state machine; completed upstream work is preserved.",
+    submitLabel: "Start",
+    fields: [
+      { name: "target", label: "Resume into", type: "select", options: [
+        { value: "ASSET_PRODUCTION", label: "Create assets (regenerate affected assets)" },
+        { value: "RENDERING", label: "Assemble & re-render" }] },
+    ],
+    onSubmit: async (values) => {
+      await api(`/revisions/${encodeURIComponent(revisionId)}/start`, {
+        method: "POST", body: JSON.stringify({ target_scope: values.target }) });
+      showToast("Revision started; the production is back in the work stage.");
+      await refreshWorkspace();
+    },
+  });
+}
+
+async function completeRevision(revisionId) {
+  const ws = state.workspace;
+  const renders = (ws.data.review?.renders?.renders || []).filter((r) => r.status === "COMPLETED");
+  openDialog({
+    title: "Complete revision",
+    intro: "Completing requires the DISTINCT new render produced by the correction work — same identity as the source render is refused.",
+    submitLabel: "Complete",
+    fields: [
+      { name: "render_id", label: "Resulting render", type: "select",
+        options: renders.map((r) => ({ value: r.render_id, label: `${shortId(r.render_id)} · timeline v${r.timeline_version} · ${dateLabel(r.created_at)}` })) },
+    ],
+    onSubmit: async (values) => {
+      await api(`/revisions/${encodeURIComponent(revisionId)}/complete`, {
+        method: "POST", body: JSON.stringify({ render_id: values.render_id }) });
+      showToast("Revision completed and linked to the new render.");
+      await refreshWorkspace();
+    },
+  });
+}
+
+async function cancelRevision(revisionId) {
+  openDialog({
+    title: "Cancel revision",
+    intro: "Cancelling records the reason and closes the request without producing a new render.",
+    submitLabel: "Cancel revision",
+    fields: [{ name: "reason", label: "Reason (required)", required: true }],
+    onSubmit: async (values) => {
+      await api(`/revisions/${encodeURIComponent(revisionId)}/cancel`, {
+        method: "POST", body: JSON.stringify({ reason: values.reason }) });
+      showToast("Revision cancelled.");
+      await refreshWorkspace();
+    },
+  });
+}
+
+async function verifyApproval(approvalId) {
+  const result = await api(`/approvals/${encodeURIComponent(approvalId)}/verify`, {
+    method: "POST", body: JSON.stringify({}) });
+  showToast("Approval verified: output bytes match the approved checksum."
+    + (result.status === "ACTIVE" ? "" : ` (${result.status})`));
+  await refreshWorkspace();
 }
 
 /* ---------------------------- lifecycle actions --------------------- */
@@ -1673,9 +2046,14 @@ async function transitionJob(toState, reason) {
 }
 
 async function resumeRevision() {
+  const ws = state.workspace;
+  const openRevisions = (ws.data.review?.revisions?.revisions || [])
+    .filter((rev) => ["OPEN", "IN_PROGRESS"].includes(rev.status));
   openDialog({
     title: "Resume revision",
-    intro: "Revision returns the production to a work stage. Completed upstream work is preserved; only affected stages run again.",
+    intro: openRevisions.length
+      ? "Starts the tracked revision request and resumes the production into the affected stage. Completed upstream work is preserved; only affected stages run again."
+      : "No tracked revision request exists yet — this records a revision note and resumes the production into the chosen stage. Completed upstream work is preserved; only affected stages run again.",
     submitLabel: "Resume",
     fields: [
       { name: "target", label: "Resume into", type: "select", options: [
@@ -1684,47 +2062,26 @@ async function resumeRevision() {
       { name: "reason", label: "Revision note", required: true, placeholder: "What needs to change?" },
     ],
     onSubmit: async (values) => {
-      await transitionJob(values.target, values.reason);
+      const tracked = openRevisions.find((rev) => rev.status === "OPEN");
+      if (tracked) {
+        await api(`/revisions/${encodeURIComponent(tracked.revision_id)}/start`, {
+          method: "POST", body: JSON.stringify({ target_scope: values.target }) });
+        showToast("Revision started; the production is back in the work stage.");
+        await refreshWorkspace();
+      } else {
+        const created = await api(`/jobs/${encodeURIComponent(ws.jobId)}/revisions`, {
+          method: "POST",
+          body: JSON.stringify({ title: values.reason.slice(0, 120),
+                                 description: values.reason,
+                                 origin: "OPERATOR",
+                                 source_render_id: selectedReviewRender()?.render_id || null }) });
+        await api(`/revisions/${encodeURIComponent(created.revision_id)}/start`, {
+          method: "POST", body: JSON.stringify({ target_scope: values.target }) });
+        showToast("Revision recorded and started; the production is back in the work stage.");
+        await refreshWorkspace();
+      }
     },
   });
-}
-
-async function reviewApprove() {
-  const ws = state.workspace;
-  await ensureTabData("review");
-  const renders = (ws.data.review?.renders || []).filter((r) => r.status === "COMPLETED");
-  const latest = renders[renders.length - 1];
-  openDialog({
-    title: "Approve render",
-    intro: latest
-      ? `Approving binds the decision to render ${latest.render_id.slice(0, 14)}… (sha256 ${String(latest.output_sha256 || "").slice(0, 16)}…).`
-      : "No completed render found — approval should reference a render.",
-    submitLabel: "Approve",
-    fields: [
-      { name: "reason", label: "Approval note (optional)", placeholder: "e.g. reviewed cut 2, approved for release prep" },
-    ],
-    onSubmit: async (values) => {
-      await transitionJob("APPROVED", values.reason || `approved render ${latest ? latest.render_id : "unknown"}`);
-    },
-  });
-}
-
-async function reviewRevision() {
-  openDialog({
-    title: "Request revision",
-    intro: "The production enters REVISION_REQUIRED with your note recorded in the transition history.",
-    submitLabel: "Request revision",
-    fields: [
-      { name: "reason", label: "What needs to change?", required: true, placeholder: "e.g. narration timing drifts in scene 2" },
-    ],
-    onSubmit: async (values) => {
-      await transitionJob("REVISION_REQUIRED", values.reason);
-    },
-  });
-}
-
-async function verifyApproval() {
-  await transitionJob("APPROVAL_VERIFIED", "operator verified the approved render identity in the Studio");
 }
 
 /* ------------------------------------------------------------------ */
@@ -1824,7 +2181,7 @@ function renderCreative() {
       </section>
       <section class="workspace-card">
         <h2>Rights & provenance <button class="button button-quiet button-small" data-action="rights-assert" type="button">Record rights status</button></h2>
-        <p class="card-sub">CLEARED requires evidence; PROHIBITED blocks generation requests.</p>
+        <p class="card-sub">CLEARED requires evidence; PROHIBITED blocks generation.</p>
         <div class="stack-list">${creative.rights.length ? creative.rights.map((right) => `
           <div class="stack-row">
             <div class="row-top">
@@ -2010,6 +2367,13 @@ $("#back-to-productions").addEventListener("click", () => {
   showView("productions");
 });
 
+document.addEventListener("change", (event) => {
+  if (event.target.id === "review-render-select" && state.workspace) {
+    state.workspace.reviewRenderId = event.target.value;
+    renderWorkspaceTab();
+  }
+});
+
 document.addEventListener("click", (event) => {
   const trigger = event.target.closest("[data-open-new]");
   if (trigger) { openNewProduction(); return; }
@@ -2058,10 +2422,24 @@ async function handleAction(action, dataset) {
       case "render-command": return await viewRenderCommand(dataset.renderId);
       case "send-review": return await transitionJob("REVIEW_REQUIRED", "operator sent the rendered cut to review");
       case "open-review": return await switchTab("review");
-      case "review-approve": return await reviewApprove();
-      case "review-revision": return await reviewRevision();
+      case "qa-run": return await runQAReport();
+      case "finding-ack": return await resolveFinding(dataset.findingId, dataset.reportId, "ACKNOWLEDGED");
+      case "finding-resolve": return await resolveFinding(dataset.findingId, dataset.reportId, "RESOLVED");
+      case "finding-waive": return await resolveFinding(dataset.findingId, dataset.reportId, "WAIVED");
+      case "review-note": return await recordReviewNotes(dataset.renderId);
+      case "review-approve": return await approveRender(dataset.renderId || null);
+      case "review-revision": return await requestRevision(dataset.renderId);
       case "revision-resume": return await resumeRevision();
-      case "approve-verify": return await verifyApproval();
+      case "revision-start": return await startRevision(dataset.revisionId);
+      case "revision-complete": return await completeRevision(dataset.revisionId);
+      case "revision-cancel": return await cancelRevision(dataset.revisionId);
+      case "approval-verify": return await verifyApproval(dataset.approvalId);
+      case "approval-verify-active": {
+        const approvals = await api(`/jobs/${encodeURIComponent(ws.jobId)}/approvals`);
+        const active = (approvals.approvals || []).find((a) => a.status === "ACTIVE");
+        if (!active) throw new Error("No ACTIVE approval to verify.");
+        return await verifyApproval(active.approval_id);
+      }
       case "resume-production": {
         const from = pausedFromState(ws.transitions);
         if (!from) throw new Error("No paused-from state found in transition history.");
