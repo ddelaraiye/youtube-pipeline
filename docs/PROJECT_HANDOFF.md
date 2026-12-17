@@ -73,6 +73,27 @@ Controlling specification: M0 v2.2 (`docs/architecture/`,
   `tests/test_studio_workspace.py` at the service boundary; the full suite
   passes at 216 tests including FFmpeg renders. No second database, state
   store, orchestration host or M5/M6 capability was introduced.
+- **P3 M5 QA/editorial integration is implemented on the same branch
+  (2026-12-17) under explicit owner authorization, still awaiting owner
+  review on PR #3 (draft).** The recovered M5 capabilities were adapted to
+  canonical M4 contracts without merging the reconstructed host: additive
+  migration `0007_qa_editorial.sql` (qa_policies / qa_reports /
+  qa_findings / editorial_reviews / revision_requests / render_approvals,
+  with trigger-enforced immutability for reports, reviews and approval
+  evidence); `src/avp/qa/` (evidence-backed checks on the actual render
+  bytes + immutable reports + forward-only findings, including the M0
+  v2.2 disclosure/provenance/allowance additions); `src/avp/service/
+  routes_m5.py` (QA reports, findings resolution, reviews, revisions,
+  approvals, review-gate status); render-bound approvals with automatic
+  invalidation at the render success boundary and consumption-time
+  checksum verification (tamper rejection); and the Studio Review
+  workspace rewritten as the operator's QA/editorial workspace. The full
+  lifecycle Render → QA → Inspect → Findings → Revision → Re-render →
+  Reassess → Approve is covered end-to-end by
+  `tests/test_qa_editorial_m5.py`; the full suite passes at 228 tests
+  including FFmpeg renders. Notion projection was deliberately left out
+  (the recovered adapter was a mock-backed stub); no second database,
+  host or orchestrator was introduced.
 - **M6 (YouTube publishing) not started. M7 not started.**
 
 ## 3. Layered architecture (where to look)
@@ -92,7 +113,8 @@ Controlling specification: M0 v2.2 (`docs/architecture/`,
 | Creative (M3) | `src/avp/creative/` | Characters (versioned, freeze rule §3.7), asset-backed references, voice profiles, generation-request lifecycle, rights taxonomy |
 | Media (M4) | `src/avp/media/` | FFprobe inspection + compatibility validation; versioned timelines; audio mix plans (loudnorm −16 LUFS); subtitles with strict timing policy (estimated timing REFUSED); FFmpeg render engine (`-xerror`, temp-path, ffprobe validation before registration); render identity = sha256(timeline hash + asset checksums + settings hash + ffmpeg version); dependency invalidation (8 change classes; full-re-encode honesty); previews tied to exact render id |
 | Orchestration | `src/avp/orchestration/` | Embedded LangGraph; checkpoints in separate file; nodes mutate state only via repos |
-| Service | `src/avp/service/` | FastAPI factory; 108 routes across M1–M4 (incl. the Studio asset-file view); consistent error envelope `{"error": {code, message, detail}}` |
+| QA/editorial (P3/M5) | `src/avp/qa/`, `migrations/0007_qa_editorial.sql` | QA reports bound to render_id + render_identity + output_sha256 (append-only, trigger-protected); 19 evidence-backed checks incl. disclosure/provenance/allowance; forward-only finding resolution (BLOCKER never waivable); editorial reviews (append-only); revision requests (distinct-resulting-render completion); render-bound approvals (evidence immutable, lifecycle forward-only) invalidated at the render success boundary; consumption-time checksum verification |
+| Service | `src/avp/service/` | FastAPI factory; M1–M4 routes plus the P3 QA/review/revision/approval router (incl. the Studio asset-file view); consistent error envelope `{"error": {code, message, detail}}` |
 | Studio UI | `src/avp/web/static/` | Vanilla ES-module frontend served at `/studio/` by the same FastAPI process; workspace tabs + creative library + lifecycle actions; no framework, no bundler, no browser-side state |
 
 DB tables added per milestone: 0001 core jobs/manifests/checkpoints/events,
@@ -154,18 +176,12 @@ single-process synchronous rendering (A-06, acceptable at sandbox scale).
 
 ## 7. Next engineering tasks (in product order)
 
-1. **Owner review of PR #3 (P1 + P2):** the branch now carries the verified
-   P1 shell and the implemented P2 connected workspace (suite 216 passed,
-   journey-tested at the service boundary). After owner acceptance, merge.
-   Remaining follow-up for later phases: the ARCHIVED state becomes
-   reachable through the API only once the M5 QA capability adds the
-   REJECTED path (A-07's caption fix already covers it).
-2. **Deliver P3 M5 QA/editorial gate:** use the recovered source as a
-   capability reference only; integrate into M4 after P1/P2, preserving
-   M4's schema, registries and render identity. The owner has authorized
-   this sequence; implementation remains a separate controlled change set.
-   The P2 Review tab already binds decisions to the exact render checksum,
-   which is the foundation M5 will extend.
-3. **P4 M6 distribution:** requires separate explicit owner authorization.
-4. **P5 second-format validation and expansion:** evidence-led; no premature
-   SaaS, teams, multi-tenancy, billing or multi-channel UI.
+1. **Owner review of PR #3 (P1 + P2 + P3):** the branch now carries the
+   verified P1 shell, the implemented P2 connected workspace and the
+   implemented P3 QA/editorial integration (suite 228 passed, journey
+   tested at the service boundary). After owner acceptance, merge.
+2. **P4 M6 distribution:** requires separate explicit owner authorization.
+   The consumption-time verification gate (`POST /approvals/{id}/verify`)
+   is the check a publisher must call before any upload.
+3. **P5 second-format validation and expansion:** evidence-led; no
+   premature SaaS, teams, multi-tenancy, billing or multi-channel UI.
