@@ -17,18 +17,21 @@ from avp.service.routes_m2 import router as router_m2
 from avp.service.routes_m3 import router as router_m3
 from avp.service.routes_m4 import router as router_m4
 from avp.service.routes_m5 import router as router_m5
+from avp.service.routes_m6 import router as router_m6
 
 log_ = get_logger("avp.service")
 
 _DESCRIPTION = (
     "M1 infrastructure + M2 content intelligence + M3 creative production + "
-    "M4 media engineering: jobs + state machine, asset registry, local "
-    "storage, allowance ledger, operation keys, LangGraph orchestration; "
-    "idea -> validated manifest; characters/voice/references; generation "
-    "requests; deterministic FFmpeg timeline rendering with versioned, "
-    "validated, idempotent renders. SQLite is the sole authoritative "
-    "production-state store. No live provider calls; paid operations are "
-    "structurally blocked while paid_ops_enabled=false."
+    "M4 media engineering + M5 QA/editorial/approval + P4 distribution: "
+    "jobs + state machine, asset registry, local storage, allowance ledger, "
+    "operation keys, LangGraph orchestration; idea -> validated manifest; "
+    "characters/voice/references; generation requests; deterministic FFmpeg "
+    "timeline rendering; QA, review, revision and render-bound approvals; "
+    "platform-adapter distribution (YouTube first) consuming exact approved "
+    "renders. SQLite is the sole authoritative production-state store. No "
+    "live provider calls; paid operations are structurally blocked while "
+    "paid_ops_enabled=false."
 )
 
 
@@ -53,6 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(router_m3)
     app.include_router(router_m4)
     app.include_router(router_m5)
+    app.include_router(router_m6)
 
     # The Studio is a thin UI over this same application and API. Its static
     # assets are packaged with avp; browser code never accesses SQLite.
