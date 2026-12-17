@@ -15,7 +15,7 @@ only and do not claim historical dates.
 | M2 | Content intelligence: ideas, profiles, versioned scripts, scene breakdown, routes, gated manifests | **Complete** — 43 M2 tests; re-verified in suite | `CHANGELOG.md` [2.0.0]; `M2_REPORT.md`; suite run | None open |
 | M3 | Characters & creative providers: character registry/versioning, references, voice profiles, generation-request lifecycle, rights/provenance | **Complete** — 49 M3 tests; re-verified in suite | `CHANGELOG.md` [3.0.0]; `M3_REPORT.md`; suite run | None open |
 | M4 | Media engineering & rendering: FFprobe inspection, timelines, audio mix, subtitles, FFmpeg render, render versioning, invalidation, previews | **Complete** — 51 M4 tests; suite reproduced 2026-12-14; **VS1 demo re-executed** producing a real playable animatic (1280×720@12fps, 60 s, H.264/AAC) with byte-identical previews | `M4_REPORT.md`; `scripts/demo_vs1_render.py`; `assets/vs1/README.md`; VERIFICATION_REPORT V-04/V-05 | A-01 corrected on the product branch and clean-install verified 2026-12-16 (fresh Python 3.12.16 venv, documented dependencies only, full suite passed, VS1 reproduced with byte-identical previews) |
-| M5 | QA, editorial review, revision, approval (capability/reference implementation per YTP-D01) | **Source recovered; not integrated** | Recovered `M5_video_platform_source.zip`; 20/20 demo steps independently reproduced; 71/71 tests passed module-wise; host-schema incompatibility documented in `docs/source-record/M5_RECOVERY_NOTICE.md` | Capability map recorded in `M5_RECOVERY_NOTICE.md`; owner-authorized integration is sequenced after P1 Studio shell and P2 connected M1–M4 workspace. Then test review→revise→invalidate→approve-checksum→tamper-rejection on a real M4 render. Do not merge the reconstructed M5 host |
+| M5 | QA, editorial review, revision, approval (capability/reference implementation per YTP-D01) | **Capabilities integrated into M4 on branch `product/personal-studio-v1` (P3, 2026-12-17); archive itself still un-copied** | Recovered `M5_video_platform_source.zip` remains the capability reference (20/20 demo steps, 71/71 module-wise tests recorded in `M5_RECOVERY_NOTICE.md`). P3 implements the capability map: `migrations/0007_qa_editorial.sql`, `src/avp/qa/` (checks/engine/reviews/revisions/approvals), `src/avp/service/routes_m5.py`, Studio Review workspace, `tests/test_qa_editorial_m5.py` (12 tests over real FFmpeg renders); full suite 228 passed | Recovered M5 host, migrations and repositories deliberately NOT merged (YTP-D01). Notion projection out of scope (recovered adapter was a mock-backed stub). M6 publishing remains the next gate |
 | M6 | YouTube distribution | **Not started** | No source, no records | Explicitly out of scope until directed; YTP-D01 excludes it from the integration task |
 | M7 | Reliability, cost management, analytics, expansion | **Not started** | No source, no records | — |
 
@@ -30,10 +30,17 @@ that verification (A-07, A-08, A-09 — see `docs/TECHNICAL_AUDIT.md`) are
 fixed on the branch. **P2 connected M1–M4 workspace was implemented on the
 same branch on 2026-12-16** (workspace tabs, creative library, lifecycle
 actions, recovery flows, one read-only backend endpoint) and is covered by
-service-boundary journey tests; the full suite passes at 216 tests
-including FFmpeg renders. Neither phase is merged; both await owner review
-on PR #3. P3 (M5 QA/editorial integration) and P4 (M6 distribution) remain
-out of scope and authorization-gated.
+service-boundary journey tests. **P3 M5 QA/editorial integration was
+implemented on the same branch on 2026-12-17** under explicit owner
+authorization: persistent QA reports and findings, per-scene AI-disclosure
+assessment, provenance/allowance evidence, editorial reviews, revision
+workflow and render-bound approval with invalidation and consumption-time
+checksum verification, all inside the canonical M4 application (migration
+0007 additive; no second database or host). The full suite passes at 228
+tests including FFmpeg renders; the Studio Review workspace drives the
+complete Render → QA → Inspect → Revise → Re-render → Reassess → Approve
+lifecycle. None of the phases is merged; all await owner review on PR #3.
+P4 (M6 distribution) remains out of scope and authorization-gated.
 
 ## Recorded completion dates (from evidence)
 
