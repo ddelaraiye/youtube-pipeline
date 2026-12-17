@@ -8,7 +8,7 @@ principles and roadmap in `docs/product/`.
 ## Canonical boundaries (do not violate)
 
 1. **M4 is the canonical application.** The application lives in `src/avp/`
-   with `migrations/0001–0007`. Everything under `docs/` is specification,
+   with `migrations/0001–0008`. Everything under `docs/` is specification,
    record or evidence — never running code.
 2. **M5 capabilities are integrated INTO M4; the M5 host is not.** The
    recovered archive remains a capability reference only (see
@@ -29,15 +29,24 @@ principles and roadmap in `docs/product/`.
    migrations with sequential numbers.
 7. **Media engineering stays separated from creative generation.** M4 media
    modules are deterministic; AI providers produce creative inputs only.
+8. **Distribution is a separate lifecycle, operator-controlled and
+   approval-gated** (P4, owner-authorized): `src/avp/distribution/` +
+   migration 0008. It consumes only exact approved renders through the P3
+   consumption-time verification; it must NEVER change production job
+   state, never upload without an explicit operator initiation, never store
+   OAuth tokens in the database/logs, and never silently duplicate a
+   completed publication. No speculative second-platform adapters; the
+   extension seam is the adapter factory in
+   `avp.distribution.service.default_adapter_factory`.
 
 ## Testing requirements
 
 - Every change keeps the full suite green: `pytest` → 202 baseline tests
   (59 M1 + 43 M2 + 49 M3 + 51 M4); the product branch additionally carries
   4 Studio shell tests, 1 cross-thread regression test, 1 asset-file serving
-  test, 7 P2 workspace journey tests, 1 P2 workspace marker test and 12 P3
-  QA/editorial/approval tests (228 total on `product/personal-studio-v1`).
-  Add tests for new behaviour.
+  test, 7 P2 workspace journey tests, 1 P2 workspace marker test, 12 P3
+  QA/editorial/approval tests and 23 P4 distribution tests (247 total on
+  `product/personal-studio-v1`). Add tests for new behaviour.
 - Do not weaken a test to make it pass. If a contract must change, record a
   deliberate, owner-visible change in `CHANGELOG.md` (established practice:
   see CHANGELOG entries 2.0.0 and 3.0.0).
@@ -54,10 +63,18 @@ principles and roadmap in `docs/product/`.
 - All `AVP_`-prefixed configuration; secrets never enter code, logs or the
   committed tree. The event/log redaction filter (`src/avp/logging_setup.py`)
   must stay intact.
+- **Distribution credentials (P4):** OAuth refresh/access tokens live ONLY in
+  the local credential store (`src/avp/distribution/credentials.py`: OS
+  keyring when importable, else a chmod-600 file store) — NEVER in SQLite,
+  API responses or logs. The Google Cloud client-configuration file is
+  referenced by `AVP_YOUTUBE_CLIENT_SECRETS_PATH` and read at use time.
+  Keep the redaction and store boundaries intact; a regression test asserts
+  tokens never reach the database.
 - `AVP_PAID_OPS_ENABLED` must remain `false`. The structural paid-operations
   guard in `src/avp/providers/base.py` must stay intact. Any paid API,
   subscription, account creation, cloud service or deployment requires
-  explicit owner approval first.
+  explicit owner approval first. (YouTube Data API usage is free-tier only;
+  the upload path stays operator-initiated.)
 - If you ever find a credential in an old artifact, flag it to the owner for
   rotation; do not reproduce or commit it.
 
@@ -77,9 +94,14 @@ workspace are implemented on the product branch (workspace tabs, creative
 library, lifecycle actions, recovery — see `docs/product/PRODUCT_ROADMAP.md`
 §2). The P3 M5 QA/editorial integration is implemented on it as well
 (`src/avp/qa/`, migration 0007, Studio Review workspace — reports,
-findings, revisions, render-bound approvals). M6 publishing and later
-reliability/expansion are not started. Do not skip ahead to M6, and do not
-begin M6 without separate explicit owner authorization.
+findings, revisions, render-bound approvals). The P4 distribution
+integration is implemented on it under the owner-authorized P4 assignment
+(`src/avp/distribution/`, migration 0008, Studio Distribution workspace —
+prepare/preflight/confirm/initiate lifecycle, YouTube adapter, manual mode);
+live publishing still requires the operator's own Google OAuth setup and
+has not been executed. M7 reliability/expansion and second platforms are
+not started; do not begin them without separate explicit owner
+authorization.
 
 ## How to make and document changes
 

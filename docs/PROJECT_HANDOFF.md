@@ -94,7 +94,31 @@ Controlling specification: M0 v2.2 (`docs/architecture/`,
   including FFmpeg renders. Notion projection was deliberately left out
   (the recovered adapter was a mock-backed stub); no second database,
   host or orchestrator was introduced.
-- **M6 (YouTube publishing) not started. M7 not started.**
+- **P4 distribution integration is implemented on the same branch
+  (2026-12-17) under the owner-authorized P4 assignment, still awaiting
+  owner review on PR #3 (draft).** A distribution lifecycle fully separate
+  from the production workflow takes an exact approved render to YouTube:
+  additive migration `0008_distribution.sql`
+  (distribution_accounts / distribution_jobs / distribution_metadata_revisions
+  / distribution_upload_attempts — append-only evidence, binding columns
+  trigger-immutable, one live job per (render, platform));
+  `src/avp/distribution/` (adapter boundary with classified error codes,
+  local credential store outside the database, YouTube adapter over the
+  official Data API v3 resumable protocol, lifecycle service with
+  prepare → metadata revisions → preflight → operator confirmation →
+  explicit upload initiation → publication tracking, retry/reconcile
+  semantics and a credential-free manual export path);
+  `src/avp/service/routes_m6.py`; and the Studio Distribution workspace.
+  The gate is the P3 approval system: prepare and preflight call the
+  consumption-time verification, so an invalidated approval, a checksum
+  mismatch or missing output bytes refuse the distribution. OAuth tokens
+  live only in the local credential store (keyring / chmod-600 fallback).
+  Covered by `tests/test_distribution_m6.py` (23 tests over real renders
+  with a mocked platform adapter — no live upload has been executed); the
+  full suite passes at 247 tests.
+- **Live publishing NOT yet verified against a real YouTube account;** the
+  operator must complete the Google Cloud OAuth setup first (see
+  `docs/setup/YOUTUBE_CREDENTIALS.md`). M7 not started.
 
 ## 3. Layered architecture (where to look)
 
@@ -114,13 +138,16 @@ Controlling specification: M0 v2.2 (`docs/architecture/`,
 | Media (M4) | `src/avp/media/` | FFprobe inspection + compatibility validation; versioned timelines; audio mix plans (loudnorm −16 LUFS); subtitles with strict timing policy (estimated timing REFUSED); FFmpeg render engine (`-xerror`, temp-path, ffprobe validation before registration); render identity = sha256(timeline hash + asset checksums + settings hash + ffmpeg version); dependency invalidation (8 change classes; full-re-encode honesty); previews tied to exact render id |
 | Orchestration | `src/avp/orchestration/` | Embedded LangGraph; checkpoints in separate file; nodes mutate state only via repos |
 | QA/editorial (P3/M5) | `src/avp/qa/`, `migrations/0007_qa_editorial.sql` | QA reports bound to render_id + render_identity + output_sha256 (append-only, trigger-protected); 19 evidence-backed checks incl. disclosure/provenance/allowance; forward-only finding resolution (BLOCKER never waivable); editorial reviews (append-only); revision requests (distinct-resulting-render completion); render-bound approvals (evidence immutable, lifecycle forward-only) invalidated at the render success boundary; consumption-time checksum verification |
-| Service | `src/avp/service/` | FastAPI factory; M1–M4 routes plus the P3 QA/review/revision/approval router (incl. the Studio asset-file view); consistent error envelope `{"error": {code, message, detail}}` |
+| Distribution (P4/M6) | `src/avp/distribution/`, `migrations/0008_distribution.sql` | Separate operator-controlled lifecycle consuming exact approved renders (prepare/preflight re-verify through the P3 gate); adapter boundary (base.py) with classified retry semantics; YouTube adapter (youtube.py) over the official Data API v3 — OAuth youtube.upload scope, resumable uploads, processing tracking, thumbnails.set; credential store (credentials.py) outside the DB; manual export path; design notes in `docs/architecture/DISTRIBUTION.md`, operator setup in `docs/setup/YOUTUBE_CREDENTIALS.md` |
+| Service | `src/avp/service/` | FastAPI factory; M1–M4 routes plus the P3 QA/review/revision/approval router, the P4 distribution router and the Studio asset-file view; consistent error envelope `{"error": {code, message, detail}}` |
 | Studio UI | `src/avp/web/static/` | Vanilla ES-module frontend served at `/studio/` by the same FastAPI process; workspace tabs + creative library + lifecycle actions; no framework, no bundler, no browser-side state |
 
 DB tables added per milestone: 0001 core jobs/manifests/checkpoints/events,
 0002 assets, 0003 generation_jobs/usage/allowance_ledger, 0004 content
 intelligence, 0005 creative layer, 0006 `render_timelines`, `renders`,
-`render_previews`, `subtitle_tracks`.
+`render_previews`, `subtitle_tracks`, 0007 QA/editorial/approval tables,
+0008 distribution tables (`distribution_accounts`, `distribution_jobs`,
+`distribution_metadata_revisions`, `distribution_upload_attempts`).
 
 ## 4. Running the system
 
@@ -176,12 +203,16 @@ single-process synchronous rendering (A-06, acceptable at sandbox scale).
 
 ## 7. Next engineering tasks (in product order)
 
-1. **Owner review of PR #3 (P1 + P2 + P3):** the branch now carries the
-   verified P1 shell, the implemented P2 connected workspace and the
-   implemented P3 QA/editorial integration (suite 228 passed, journey
-   tested at the service boundary). After owner acceptance, merge.
-2. **P4 M6 distribution:** requires separate explicit owner authorization.
-   The consumption-time verification gate (`POST /approvals/{id}/verify`)
-   is the check a publisher must call before any upload.
+1. **Owner review of PR #3 (P1 + P2 + P3 + P4):** the branch now carries
+   the verified P1 shell, the implemented P2 connected workspace, the
+   implemented P3 QA/editorial integration and the implemented P4
+   distribution integration (suite 247 passed, journey-tested at the
+   service boundary). After owner acceptance, merge.
+2. **Live YouTube verification (operator task):** complete the Google
+   Cloud OAuth setup per `docs/setup/YOUTUBE_CREDENTIALS.md`, connect the
+   account in the Studio Distribution tab, and run one explicitly selected
+   PRIVATE or UNLISTED test upload. Only then is live publishing verified.
 3. **P5 second-format validation and expansion:** evidence-led; no
    premature SaaS, teams, multi-tenancy, billing or multi-channel UI.
+   Second publishing platforms stay out of scope until separately
+   authorized (the adapter factory is the seam).
