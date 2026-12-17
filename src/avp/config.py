@@ -28,6 +28,22 @@ class Settings(BaseSettings):
     default_allowance_units: float = Field(default=50, gt=0)
     default_allowance_units_type: str = "flow_credits"
 
+    # -- P4 distribution -------------------------------------------------------
+    # Where OAuth tokens live OUTSIDE the database: auto selects the OS
+    # keyring when the `keyring` package is importable, else a chmod-600
+    # file store (a fallback is logged). auto | keyring | file.
+    credentials_store: str = "auto"
+    distribution_credentials_dir: Path = Path("data/credentials")
+    # Path to the Google Cloud OAuth client configuration JSON ("client
+    # secrets" download). Read at use time; never copied into the DB or logs.
+    youtube_client_secrets_path: Path | None = None
+    # Redirect URI registered in the Google Cloud console for this app; the
+    # service serves the callback route and redirects back to the Studio.
+    youtube_oauth_redirect_uri: str = (
+        "http://localhost:8000/distribution/youtube/oauth/callback")
+    # Resumable-upload chunk size; must be a multiple of 256 KiB.
+    upload_chunk_mb: int = Field(default=8, ge=1, le=64)
+
     @field_validator("log_level")
     @classmethod
     def _check_log_level(cls, v: str) -> str:
@@ -41,6 +57,13 @@ class Settings(BaseSettings):
     def _check_units_type(cls, v: str) -> str:
         if v not in {"flow_credits", "gpu_hours", "neurons", "api_requests", "usd_cents"}:
             raise ValueError("unsupported allowance unit type")
+        return v
+
+    @field_validator("credentials_store")
+    @classmethod
+    def _check_credentials_store(cls, v: str) -> str:
+        if v not in {"auto", "keyring", "file"}:
+            raise ValueError("AVP_CREDENTIALS_STORE must be auto|keyring|file")
         return v
 
 

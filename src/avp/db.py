@@ -16,10 +16,17 @@ def utc_now_iso() -> str:
 
 def connect(db_path: str | Path) -> sqlite3.Connection:
     """Open a connection with the approved pragmas. isolation_level=None
-    (autocommit); transactions are opened explicitly where needed."""
+    (autocommit); transactions are opened explicitly where needed.
+
+    check_same_thread=False is required for the FastAPI service: sync
+    dependency setup, endpoint execution and teardown run on different
+    anyio worker threads, so one request-scoped connection legitimately
+    crosses threads. Connections are never shared between requests, and
+    WAL + busy_timeout keep concurrent per-request connections safe.
+    """
     path = Path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(path), isolation_level=None)
+    conn = sqlite3.connect(str(path), isolation_level=None, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA foreign_keys=ON")

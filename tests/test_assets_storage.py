@@ -90,3 +90,24 @@ def test_dependency_graph_rows(conn, settings, job_id):
     dep = repo.add_dependency(derived["asset_id"], depends_on_asset_id=base["asset_id"],
                               component="reference_image")
     assert dep["depends_on_asset_id"] == base["asset_id"]
+
+
+def test_asset_file_endpoint_serves_stored_bytes(client, job_id):
+    """Studio P2: registered media must be inspectable/playable in the
+    browser through a read-only file view over the same StorageBackend."""
+    payload = b"\x89PNG\r\n\x1a\nstudio-preview-bytes"
+    upload = client.post(f"/jobs/{job_id}/assets", files={
+        "file": ("still_frame.png", payload, "image/png")},
+        data={"asset_type": "IMAGE", "source_type": "system_generated",
+              "mime_type": "image/png"})
+    assert upload.status_code == 201
+    asset = upload.json()
+    assert asset["mime_type"] == "image/png"
+
+    served = client.get(f"/assets/{asset['asset_id']}/file")
+    assert served.status_code == 200
+    assert served.content == payload
+    assert served.headers["content-type"].startswith("image/png")
+
+    unknown = client.get("/assets/asset_missing/file")
+    assert unknown.status_code == 404

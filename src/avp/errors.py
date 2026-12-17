@@ -196,3 +196,90 @@ class SubtitleTimingError(AVPError):
     status = 422
     message = "No valid timing source for subtitles; production-ready output refused"
 
+
+# -- P3 / M5 QA, review, revision and approval ---------------------------------
+
+class ApprovalBlockedError(AVPError):
+    """An approval gate refused the decision: unresolved BLOCKER findings, an
+    unresolved revision against the render, or a FAILED latest QA report.
+    `extra` carries the ids that explain the refusal."""
+    code = "APPROVAL_BLOCKED"
+    status = 409
+    message = "Approval refused by the quality gate; see detail for the blockers"
+
+
+class ApprovalStateError(AVPError):
+    """An approval lifecycle transition is not allowed (e.g. verifying a
+    non-ACTIVE approval)."""
+    code = "APPROVAL_STATE_REJECTED"
+    status = 409
+    message = "Approval transition rejected by the approval lifecycle"
+
+
+class ApprovalVerificationFailed(AVPError):
+    """Consumption-time checksum/identity verification failed; the approval
+    has been invalidated (tamper rejection)."""
+    code = "APPROVAL_VERIFICATION_FAILED"
+    status = 422
+    message = "Approved render verification failed; approval invalidated"
+
+
+# -- P4 distribution -------------------------------------------------------------
+
+class DistributionStateError(AVPError):
+    """A distribution-lifecycle transition is not allowed (e.g. confirming an
+    already-confirmed package, cancelling after upload initiation)."""
+    code = "DISTRIBUTION_STATE_REJECTED"
+    status = 409
+    message = "Distribution transition rejected by the distribution lifecycle"
+
+
+class DistributionNotApprovedError(AVPError):
+    """The render has no valid ACTIVE approval binding, or the approval was
+    invalidated (e.g. by a newer render). Distribution consumes only exact
+    approved renders."""
+    code = "DISTRIBUTION_NOT_APPROVED"
+    status = 409
+    message = "Render is not eligible for distribution; no valid approval binding"
+
+
+class DistributionRenderUnavailableError(AVPError):
+    """The approved render's bytes failed consumption-time verification
+    (missing, corrupted, identity mismatch). `extra['reason']` is one of
+    OUTPUT_FILE_MISSING | CONSUMPTION_CHECKSUM_MISMATCH | RENDER_IDENTITY_MISMATCH."""
+    code = "DISTRIBUTION_RENDER_UNAVAILABLE"
+    status = 422
+    message = "Approved render failed verification; distribution refused"
+
+
+class DistributionMetadataInvalid(AVPError):
+    """Distribution metadata failed validation. `extra['errors']` carries the
+    actionable error list (field + problem)."""
+    code = "DISTRIBUTION_METADATA_INVALID"
+    status = 422
+    message = "Distribution metadata failed validation; errors identify field and problem"
+
+
+class DistributionAlreadyCompletedError(AVPError):
+    """This exact intended publication already completed; retry/refuse rather
+    than duplicate. A corrected publication requires a new metadata revision."""
+    code = "DISTRIBUTION_ALREADY_COMPLETED"
+    status = 409
+    message = "This publication already completed for the same render and metadata"
+
+
+class DistributionUploadRefusedError(AVPError):
+    """Upload initiation refused by an operator-control guard: settings not
+    confirmed, preflight not passed, an unresolved outcome, or an in-flight
+    attempt. Never refuse silently - the reason is always in detail."""
+    code = "DISTRIBUTION_UPLOAD_REFUSED"
+    status = 409
+    message = "Upload initiation refused by the operator-control gate"
+
+
+class DistributionOAuthError(AVPError):
+    """OAuth authorization flow rejected or failed (bad state, denied grant,
+    token endpoint error). No credentials were stored."""
+    code = "DISTRIBUTION_OAUTH_REJECTED"
+    status = 409
+    message = "OAuth authorization flow failed; no credentials stored"

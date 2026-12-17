@@ -7,7 +7,7 @@ import hashlib
 import json
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from avp import __version__, db, errors
 from avp.config import Settings
@@ -246,6 +246,19 @@ def asset_content(asset_id: str, conn=Depends(get_conn),
         "file_size": len(data), "base64_urlsafe": False,
         "content_bytes_preview": data[:32].decode("utf-8", errors="replace"),
     })
+
+
+@router.get("/assets/{asset_id}/file")
+def asset_file(asset_id: str, conn=Depends(get_conn),
+               storage: StorageBackend = Depends(get_storage)):
+    """Serve the registered asset's stored bytes so the Studio can inspect
+    and play back images, audio and video in the browser. Read-only view
+    over the SAME StorageBackend - no second media store is introduced.
+    The metadata + checksum endpoint above remains the integrity reference."""
+    asset = AssetsRepo(conn, storage).get(asset_id)
+    path = storage.local_path(asset["storage_uri"])
+    return FileResponse(str(path), media_type=asset.get("mime_type")
+                        or "application/octet-stream")
 
 
 # --------------------------------------------------------------------------

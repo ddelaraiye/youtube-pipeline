@@ -34,6 +34,7 @@ from avp.media.inspection import FFMPEG, MediaTools
 from avp.media.render import build_ffmpeg_argv, run_ffmpeg, validate_render_output
 from avp.media.timeline import TimelineBuilder, canonical_hash
 from avp.operations import Operations, build_key
+from avp.qa.approvals import invalidate_for_new_render
 from avp.repos import AssetsRepo, JobsRepo
 from avp.storage import StorageBackend
 
@@ -292,6 +293,15 @@ class RenderRegistry:
                          detail={"render_id": render_id, "attempt": attempt,
                                  "identity": row["render_identity"],
                                  "warnings": audio_problems})
+            # Central success boundary (recovery notice §5): only now - after
+            # a DISTINCT render completed and registered - do prior ACTIVE
+            # approvals of this job become invalid. A reused render identity
+            # returns earlier and never reaches this point.
+            invalidate_for_new_render(
+                self.conn, job_id, render_id,
+                reason=f"new completed render {render_id} (identity"
+                       f" {row['render_identity'][:16]}...) superseded the"
+                       " previously approved render")
             return {"render_id": render_id, "output_asset_id": asset["asset_id"],
                     "warnings": audio_problems,
                     "duration_seconds": inspection["duration_seconds"]}

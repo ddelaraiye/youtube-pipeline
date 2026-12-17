@@ -108,7 +108,7 @@ def test_requests_require_manifest_ready_job_state(service, conn, settings):
     from avp.content.ideas import IdeasRepo
     from avp.repos import JobsRepo
     from avp.storage import StorageBackend
-    from tests.conftest import build_pipeline_job
+    from conftest import build_pipeline_job
     from avp.content.breakdown import SceneBreakdownRepo
     ideas = IdeasRepo(conn)
     idea = ideas.create(title="Early job", description="d",

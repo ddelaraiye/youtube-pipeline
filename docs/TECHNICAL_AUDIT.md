@@ -7,20 +7,22 @@ finding names the exact files involved. The directive's previously prepared
 `TECHNICAL_AUDIT.md` was not accessible (V-07); this document is fresh and
 does not inherit its contents.
 
-## A. Verified findings (this session, 2026-12-14)
+## A. Verified findings (2026-12-14 establishment; 2026-12-16 P1 branch verification)
 
-**A-01 — `requirements.txt` / `pyproject.toml` omit `pillow` (defect).**
-`tests/media_fixtures.py` line 15 does `from PIL import Image, ImageDraw`;
-`tests/m4_helpers.py` imports `media_fixtures`; consequently five M4 test
-modules fail collection (`test_audio_subtitles_m4.py`, `test_m4_api.py`,
-`test_media_inspection.py`, `test_render_engine.py`,
-`test_timeline_m4.py`) with `ModuleNotFoundError: No module named 'PIL'`
-when following `requirements.txt` alone. Verified: installing
-`pillow 11.3.0` into the environment (not committed — no repo file was
-changed) made the full 202-test suite pass. M4_REPORT §6 execution steps
-are therefore incomplete as written. Recommendation: add `pillow` to
-`requirements.txt` + `pyproject.toml` dev/test extras via an approved
-follow-up task (repository establishment did not modify application files).
+**A-01 — Pillow test dependency was omitted; declaration corrected and
+clean-install verified (2026-12-16).**
+`tests/media_fixtures.py` imports `PIL`; `tests/m4_helpers.py` imports
+`media_fixtures`; consequently five M4 test modules fail collection when
+Pillow is absent. The prior establishment run verified that installing
+Pillow 11.3.0 manually made the 202-test suite pass. The correction adds
+`pillow==11.3.0` to the pinned `requirements.txt` test dependencies and
+`Pillow>=11,<12` to the `dev` optional extra in `pyproject.toml`
+(reconciled onto the product branch without discarding its newer
+packaging configuration). Pillow remains test/fixture-only; it is not an
+application runtime dependency. Clean-install verification completed
+2026-12-16: a fresh Python 3.12.16 venv installed only the documented
+dependencies and ran the full suite (207 passed) plus the VS1
+demonstration.
 
 **A-02 — canonical `README.md` predates M4.** The README shipped inside the
 M4 ZIP (preserved verbatim at `docs/source-record/APP_README_M4.md`) still
@@ -44,6 +46,14 @@ only the QA/review/revision/approval capabilities to M4's existing
 registries and additive migration sequence. The 20/20 demo and 71/71
 module-wise tests were reproduced; a single-process 71-test run did not
 complete in this environment.
+**Resolution (P3, 2026-12-17, branch `product/personal-studio-v1`):** the
+capability adaptation was implemented under explicit owner authorization
+— `migrations/0007_qa_editorial.sql` + `src/avp/qa/` +
+`src/avp/service/routes_m5.py` + Studio Review workspace, proven by
+`tests/test_qa_editorial_m5.py` against real M4 renders (full suite 228
+passed). The reconstructed host remains un-merged; A-03's schema
+incompatibility finding stands as the reason the capabilities were
+re-implemented on M4 contracts rather than imported.
 
 **A-04 — VS1 binary evidence not committed.** The establishment sandbox has
 no git CLI credentials; GitHub writes go through a text-only API channel
@@ -69,6 +79,55 @@ No background worker exists in M4; the API blocks until the FFmpeg
 subprocess finishes. Acceptable at sandbox scale; a worker/queue belongs to
 a later reliability milestone (M7 territory), not to repository
 establishment.
+
+**A-07 — Studio detail page showed "Current stage" for archived
+productions (defect, fixed on the product branch).**
+`renderProductionDetail` in `src/avp/web/static/studio.js` treats
+`ARCHIVED` as a stopped state for the summary row ("LAST ACTIVE STAGE")
+but its caption chain only handled FAILED / PAUSED_ALLOWANCE_EXHAUSTED /
+CANCELLED, so archived productions fell through to the active-production
+caption "Current stage". The ARCHIVED branch now renders "Archived here",
+matching the sibling captions ("Failed here", "Paused here", "Stopped
+here"). Regression test:
+`tests/test_studio_ui.py::test_studio_archived_productions_get_archived_caption`.
+Reachability note: `ARCHIVED` cannot be produced through the API today
+(its only approved transition is REJECTED → ARCHIVED, and REJECTED has no
+incoming transition until the M5 QA capability integrates), so the fix
+protects the future integration path; the parallel FAILED caption
+("Failed here") plus "LAST ACTIVE STAGE" summary were verified live in the
+2026-12-16 browser smoke test.
+
+**A-08 — `tests/test_generation_requests.py` used a package-style import
+that fails under the documented setup (defect, fixed).**
+The test imported `from tests.conftest import build_pipeline_job`. With
+no `tests/__init__.py`, pytest's prepend import mode places `tests/`
+—not the repository root—on `sys.path`, so the documented invocation
+(bare `pytest` after `pip install -r requirements.txt && pip install
+-e .`) failed with `ModuleNotFoundError: No module named 'tests'`. The
+earlier 202/202 pass was produced from a different checkout/invocation
+that masked the defect; the clean-environment run exposed it, and a
+pristine `main` checkout failed identically under bare `pytest` on
+2026-12-16 before the fix. Fixed by aligning with the repository's
+established sibling-import convention (`from conftest import
+build_pipeline_job`); no assertion was changed or weakened.
+
+**A-09 — request-scoped SQLite connections were not usable across
+threads; parallel Studio first-paint fetches returned intermittent 500s
+(defect, fixed).**
+`avp.db.connect` opened connections without `check_same_thread=False`.
+FastAPI runs sync dependency setup, endpoint execution and teardown on
+different anyio worker threads, so one request-scoped connection
+legitimately crosses threads; sequential traffic (tests, demos, curl)
+accidentally reused the same idle worker thread and masked the defect
+since M1. The P1 Studio fires six parallel fetches on first paint. Under
+an 8-way parallel burst on 2026-12-16, `/health` returned 500
+(`sqlite3.ProgrammingError: SQLite objects created in a thread can only
+be used in that same thread`) in 3 of 24 requests pre-fix, and 1 of 16
+requests in a mixed first-paint burst. Fix: pass
+`check_same_thread=False` (connections are never shared between
+requests; WAL and `busy_timeout=5000` remain). Post-fix: 100/100
+parallel burst requests returned 200. Regression test:
+`tests/test_migrations_db.py::test_connection_is_usable_across_threads`.
 
 ## R. Risks
 

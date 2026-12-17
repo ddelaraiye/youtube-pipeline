@@ -1,9 +1,19 @@
 # M5 SOURCE RECOVERY AND COMPATIBILITY NOTICE
 
-**Status: Source recovered; integration not started.**
+**Status: Source recovered; capabilities integrated into canonical M4 on
+branch `product/personal-studio-v1` (P3, 2026-12-17). This notice remains
+the authoritative record of the recovery, the host incompatibility and the
+capability map that guided the integration. The reconstructed M5 host,
+its migrations and its repositories are still NOT merged and must not be.**
 
 The M5 implementation archive has been located in the user's Library. It is
-not yet part of this repository and has **not** been integrated into M4.
+not part of this repository. The P3 integration implemented the §5
+capability map natively on M4 contracts: see `migrations/0007_qa_editorial.sql`,
+`src/avp/qa/`, `src/avp/service/routes_m5.py`, `src/avp/web/static/`
+(Studio Review workspace) and `tests/test_qa_editorial_m5.py` (the §6
+acceptance items proven against real M4 renders). The archive's recorded
+demo/test numbers below remain what they were: evidence about the archive,
+not about this application.
 
 ## 1. Recovered source
 
