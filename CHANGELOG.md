@@ -217,6 +217,126 @@ reconstructed M5 host, its migrations and its repositories are NOT merged.
   P3 (the recovered adapter was a mock-backed stub; no live Notion API is
   implied).
 
+### P4 — YouTube distribution integration (2026-12-17, same PR #3 branch, owner-authorized)
+
+Implements the owner-authorized P4 assignment: the first production-ready
+distribution capability, taking a completed, reviewed and APPROVED render
+through a controlled publishing workflow from the existing Studio. The
+distribution lifecycle is fully separate from the production workflow; a
+publishing failure never changes production job state. Built on the P1–P3
+architecture — no second application, no second database, no redesign of
+working subsystems.
+
+#### Added
+- **Migration `0008_distribution.sql`** (additive): `distribution_accounts`
+  (public platform-account references; OAuth tokens NEVER stored here),
+  `distribution_jobs` (one intended publication bound to render_id +
+  render_identity + output_sha256 + approval_id; binding columns
+  trigger-immutable; status lifecycle READY → CONFIRMED → UPLOADING →
+  PROCESSING → COMPLETED plus FAILED/CANCELLED; partial unique index gives
+  one live distribution per (render, platform)),
+  `distribution_metadata_revisions` (append-only metadata history; a
+  COMPLETED publication with the same metadata hash blocks an exact
+  duplicate), `distribution_upload_attempts` (append-only attempt history:
+  UPLOADING / INTERRUPTED / OUTCOME_UNKNOWN / COMPLETED / FAILED with
+  resumable session URI + byte offsets; at most one in-flight or unresolved
+  attempt per distribution).
+- **Adapter boundary (`src/avp/distribution/base.py`):** a small
+  DistributionAdapter contract (metadata validation, account status,
+  preflight, start/resume/reconcile upload, publication status, thumbnail)
+  with classified error codes and retry semantics (resume / fresh / manual
+  / reconcile). Deliberately no registry or plugin framework — the
+  extension seam is the adapter-factory callable; YouTube is the first
+  implementation.
+- **YouTube adapter (`src/avp/distribution/youtube.py`):** official YouTube
+  Data API v3 over httpx — OAuth 2.0 for the `youtube.upload` scope
+  (authorization URL + loopback callback route + refresh-token flow),
+  resumable upload protocol (session initiation, chunked PUT with
+  Content-Range, 308 Resume Incomplete handling, status queries via
+  `bytes */N`, expired-session detection, completion resource parsing),
+  publication tracking via `videos.list?part=status,processingDetails`
+  (upload status and processing status stay DISTINCT facts — a completed
+  upload is not a publicly accessible video), `thumbnails.set` support,
+  and error classification (quota exceeded, rate limits, auth expiry,
+  platform rejection, network interruption, unknown outcome).
+- **Credential store (`src/avp/distribution/credentials.py`):** OAuth
+  refresh/access tokens live OUTSIDE the database — OS keyring when the
+  `keyring` package is importable, otherwise a chmod-600 file store with a
+  logged fallback warning; the Google Cloud client-configuration file is
+  referenced by `AVP_YOUTUBE_CLIENT_SECRETS_PATH` and read at use time.
+  Never hardcoded, never logged (the M1 redaction filter applies), never
+  persisted to SQLite (regression-tested).
+- **Distribution service (`src/avp/distribution/service.py`):** the
+  operator-controlled lifecycle — prepare (binds the exact approved render,
+  re-verifies the approval checksum through the P3 gate, refuses missing
+  approval, invalidated approval, checksum mismatch, unavailable output,
+  invalid metadata and duplicates), metadata revisions (append-only,
+  validated per platform, STALE preflight after edits), preflight
+  (re-verification + platform checks, PASSED/BLOCKED snapshot on the job),
+  confirm (explicit operator confirmation of the exact settings), initiate
+  upload (separate explicit action; refuses unconfirmed settings, failed
+  preflight, in-flight attempts and unconfigured platforms), background
+  upload execution on a daemon thread with its own SQLite connection and
+  persisted byte progress, retry with four distinct situations (never
+  initiated / interrupted → resume the session / outcome unknown →
+  reconcile first / completed → never duplicate), platform reconciliation
+  (completed / partial / session-gone resolution), publication-status
+  refresh (processing pending vs successfully processed vs rejected),
+  cancellation before initiation only, thumbnail attachment (best-effort),
+  manual export package + manual publication recording (upload status
+  honestly UNVERIFIED), and account connect/disconnect. Every state change
+  audited through the M1 event log.
+- **Distribution API (`src/avp/service/routes_m6.py`, `schemas_m6.py`):**
+  destinations, accounts/OAuth (start, complete, loopback callback,
+  disconnect), per-render eligibility (no side effects), approved-renders
+  listing, and the full distribution lifecycle endpoints — same error
+  envelope and DI conventions as M1–M5; the adapter is injectable so tests
+  substitute a mocked platform.
+- **Studio Distribution workspace (`studio.js`/`studio.css`):** approved
+  render selector, destination/account panel with OAuth connect,
+  metadata editor (title/description/tags/category/privacy/made-for-kids/
+  thumbnail) with revision history, preflight results with blockers listed
+  verbatim, review-and-confirm dialog showing exactly what will be uploaded
+  where and under which metadata, explicit upload initiation, live upload
+  progress bar with auto-refresh, attempt history with per-attempt states,
+  retry/reconcile/refresh actions per situation, publication history with
+  video links, manual-mode package export and manual publication recording,
+  and clear ineligibility explanations. All stale "arrives with P4"
+  placeholder notes removed.
+- **`tests/test_distribution_m6.py`** — 23 tests over REAL FFmpeg renders
+  with a mocked platform adapter (no real YouTube account is touched):
+  exact-binding eligibility, no-approval and invalidated-approval
+  rejection, tampered-output rejection (and the production record staying
+  intact), platform metadata limits (title 100 / description 5000 / tags
+  500 / publishAt rules), append-only metadata revisions + confirm lock,
+  active-duplicate and completed-duplicate idempotency, preflight/confirm/
+  initiate gating, upload success with processing-then-completed tracking
+  and event audit, platform rejection, interrupted upload resuming from
+  the recorded offset, outcome-unknown reconciliation before any retry,
+  session-gone fresh retry, quota failure requiring operator action, auth
+  expiry marking the account, manual mode end-to-end, adapter contract +
+  error classification, OAuth flow storing tokens outside the database,
+  attempt immutability + in-flight uniqueness, Studio marker checks and
+  the full Studio journey over the same HTTP endpoints.
+- Migration-pinned tests updated for 0008 (`test_migrations_db.py`,
+  `test_api.py` health) — additive list extension only, no assertion
+  weakened.
+- `requirements.txt`/`pyproject.toml`: `httpx` promoted to a runtime
+  dependency (used by the live YouTube adapter); `keyring` documented as
+  optional; `.env.example` documents the P4 variables.
+
+#### Verification status (P4)
+- Full suite **247 passed** (224 prior + 23 P4) on the branch tip,
+  including real FFmpeg renders; M1–M4 + P2/P3 regression suite untouched
+  and green.
+- **No live publishing has been verified.** All platform interaction in
+  tests uses a mocked adapter implementing the documented contract; the
+  operator must complete the Google Cloud OAuth setup
+  (`docs/setup/YOUTUBE_CREDENTIALS.md`) and explicitly initiate a
+  private/unlisted test upload before any claim of live verification.
+- PR #3 stays **draft pending owner review**. No second platform, no
+  multi-tenancy, no billing, no second application host or database.
+
 
 ## [3.0.0] - M3 Characters & Creative Providers
 
