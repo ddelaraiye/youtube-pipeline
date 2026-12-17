@@ -115,6 +115,109 @@ implementation milestones as delivered; no silent contract changes.
 - PR #3 stays **draft pending owner review**; M5 integration (P3) and M6
   distribution (P4) remain out of scope and authorization-gated.
 
+### P3 — M5 QA, editorial review, revision & render-bound approval (2026-12-17, same PR #3 branch)
+
+Implements the owner-authorized P3 assignment: the recovered M5 QA/review/
+revision/approval capabilities integrated INTO the canonical M4 application
+(YTP-D01; `docs/source-record/M5_RECOVERY_NOTICE.md` capability map). The
+reconstructed M5 host, its migrations and its repositories are NOT merged.
+
+#### Added
+- **Migration `0007_qa_editorial.sql`** (additive, no existing table
+  dropped or retyped): `qa_policies` (versioned thresholds, seeded
+  `policy_default@1`), `qa_reports` (append-only evidence snapshots bound
+  to render_id + render_identity + output_sha256, trigger-protected),
+  `qa_findings` (forward-only resolution workflow), `editorial_reviews`
+  (append-only, bound to the exact render), `revision_requests`
+  (source-render → distinct resulting-render linkage), `render_approvals`
+  (evidence columns trigger-immutable; lifecycle columns move forward).
+- **QA engine (`src/avp/qa/`):** 19 automated checks over the ACTUAL render
+  bytes via the existing M4 primitives (FFprobe, volumedetect, registry
+  cross-checks) — file/video/audio/subtitle/production categories plus the
+  M0 v2.2 additions the recovered archive lacked: per-scene AI-content
+  DISCLOSURE assessment (content-conditional rule applied to operator
+  declarations — the engine applies the rule, it does not detect AI
+  content), PROVENANCE/watermark evidence recorded independently of any
+  disclosure setting (watermark status recorded honestly as NOT_APPLIED),
+  and an ALLOWANCE report built from the M1 allowance ledger/usage records.
+  Every check carries its measurement evidence; checks that cannot be
+  established honestly return UNASSESSED. Re-running QA appends a NEW
+  immutable report and produces a fresh report checksum.
+- **Findings workflow:** FAIL→BLOCKER, WARN→WARNING findings with evidence;
+  resolution is forward-only (OPEN → ACKNOWLEDGED → RESOLVED, or WAIVED
+  with a recorded justification — BLOCKER can never be waived); every
+  change audited through the M1 event log.
+- **Editorial reviews:** immutable records bound to the exact render +
+  checksum with decision (APPROVE / REQUEST_REVISION / observation-only),
+  reviewer, notes and per-aspect observations (M0 §13 human-review
+  aspects), clearly separate from automated QA. REQUEST_REVISION creates
+  the tracked revision and moves the job through the approved state
+  machine.
+- **Revision management:** OPEN → IN_PROGRESS → COMPLETED / CANCELLED;
+  starting resumes the job into ASSET_PRODUCTION or RENDERING via
+  `JobsRepo.transition` (completed upstream work preserved); completing
+  requires a DISTINCT resulting render (different id AND identity —
+  re-using the source render is refused) and links the resulting identity
+  + checksum; the previous render, its file and history are never touched.
+- **Render-bound approvals:** binds render_id + render_identity +
+  output_sha256 + manifest/timeline version pins + the informing QA report
+  and review + an outstanding-findings snapshot + approver + timestamp.
+  Approval gates refuse: unresolved BLOCKER findings on that render, an
+  unresolved revision against it, a FAILED latest QA report for it, an
+  already-ACTIVE approval, and a job not in REVIEW_REQUIRED
+  (`APPROVAL_BLOCKED` / `409`). **A new completed render invalidates prior
+  ACTIVE approvals of the job at the RenderRegistry success boundary**
+  (never on prepare or failure; a reused render identity keeps its
+  approval target).
+- **Consumption-time verification** (`POST /approvals/{id}/verify`):
+  re-hashes the actual output bytes and compares them with the bound
+  checksum and identity; a mismatch invalidates the approval with
+  `CONSUMPTION_CHECKSUM_MISMATCH` and returns 422
+  (`APPROVAL_VERIFICATION_FAILED`) — tamper rejection on the exact gate a
+  future publisher would call.
+- **M5 API routes (`src/avp/service/routes_m5.py` + `schemas_m5.py`)**:
+  `POST/GET /jobs/{id}/qa-reports`, `GET /renders/{id}/qa-reports`,
+  `GET /qa-reports/{id}` (+`/findings`), `GET /jobs|renders/{id}/findings`,
+  `POST .../findings/{id}/resolution`, `POST/GET /jobs/{id}/reviews`,
+  `GET /reviews/{id}`, `POST/GET /jobs/{id}/revisions`,
+  `POST /revisions/{id}/start|link-artifacts|complete|cancel`,
+  `POST/GET /jobs/{id}/approvals`, `GET /approvals/{id}`,
+  `POST /approvals/{id}/verify`, and `GET /jobs/{id}/review-gate`
+  (transparency: the exact blockers the gate would apply). Same error
+  envelope and dependency conventions as M1–M4.
+- **Studio Review workspace rewritten into the QA/editorial workspace:**
+  render selector with playback + identity evidence, QA report summary
+  with per-check outcomes, findings list with acknowledge/resolve/waive
+  actions, per-scene disclosure declarations in the run-QA dialog,
+  editorial review history + observations, revision tracking with
+  start/complete/cancel, approval gate status (blockers listed verbatim),
+  approve/verify actions and approval history with invalidation reasons.
+  All placeholder "arrives with P3" notes removed; no decorative controls.
+- **`tests/test_qa_editorial_m5.py`** — 12 tests walking the recovery
+  notice's acceptance list (§6 items 1–8) against REAL FFmpeg renders over
+  the same HTTP endpoints the Studio calls: exact binding + append-only
+  immutability (trigger-enforced), evaluation of actual bytes (missing
+  file → FAIL findings → restore → reassess), blocking-findings gate +
+  forward-only resolution + waiver justification rules, review binding,
+  revision lifecycle preserving the original render, automatic
+  invalidation on a new render + refusal to transfer approvals, tamper
+  rejection, verification success into APPROVAL_VERIFIED, the full
+  Render → QA → Inspect → Revise → Re-render → Reassess → Approve journey
+  with event-audit assertions, and Studio marker checks.
+- Migration-pinned tests updated for 0007 (`test_migrations_db.py`,
+  `test_api.py` health) — additive list extension only, no assertion
+  weakened.
+
+#### Verification status (P3)
+- Full suite **228 passed** (216 prior + 12 P3) on the branch tip,
+  including real FFmpeg renders; M1–M4 regression suite untouched and
+  green.
+- PR #3 stays **draft pending owner review**; M6 distribution (P4) remains
+  out of scope and authorization-gated. Notion projection is NOT part of
+  P3 (the recovered adapter was a mock-backed stub; no live Notion API is
+  implied).
+
+
 ## [3.0.0] - M3 Characters & Creative Providers
 
 Implemented per the owner's M3 authorization brief on top of M1 + M2
