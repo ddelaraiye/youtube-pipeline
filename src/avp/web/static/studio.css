@@ -333,3 +333,9 @@ h1 { margin: 9px 0 7px; color: #f1f4f8; font-size: clamp(27px, 3vw, 36px); font-
 .row-top { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .row-top .row-title { color: #dfe7ef; font-size: 10.5px; font-weight: 600; }
 .stack-row .row-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+
+/* P4 distribution additions */
+.dist-progress { height: 8px; margin: 12px 0 6px; border: 1px solid #2a323e; border-radius: 999px; background: #12171d; overflow: hidden; }
+.dist-progress-bar { height: 100%; background: linear-gradient(90deg, #4f8cc9, #7fb3e0); transition: width .6s ease; }
+.dist-poll-note { margin-top: 9px; color: #7f8b99; font-size: 9px; }
+.dist-poll-note::after { content: "…"; }
