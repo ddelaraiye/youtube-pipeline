@@ -13,7 +13,7 @@ The canonical backend engine has M1–M4 implemented in `src/avp/`:
 
 **The product GUI was absent at the M1–M4 baseline.** The P1 Studio shell is now implemented and verified on `product/personal-studio-v1`: a thin static frontend served by the canonical FastAPI process at `/studio/`, covering overview, productions, creation, detail/activity and system status. P2 then connected the M1–M4 production capabilities through the same interface (see §2). The backend is an API and engine; the Studio is its operator surface.
 
-M5 source has been recovered as a capability/reference implementation but is not integrated. M6 publishing has not started.
+M5 source has been recovered as a capability/reference implementation and integrated into M4 (P3). P4 distribution (YouTube first) is implemented on this branch under the owner-authorized P4 assignment.
 
 ## 2. Delivery status
 
@@ -23,14 +23,16 @@ M5 source has been recovered as a capability/reference implementation but is not
 | P1 — Studio shell | **Implemented and verified on this branch (2026-12-16)** | `src/avp/web/static/`; FastAPI `/studio/` mount; root redirect; package-data declaration; `tests/test_studio_ui.py`; clean-environment suite 207 passed, VS1 reproduced with byte-identical previews, interactive browser smoke test passed; defects A-07/A-08/A-09 fixed |
 | P2 — M1–M4 connected workspace | **Implemented on this branch (2026-12-16); awaiting owner review on PR #3** | `tests/test_studio_workspace.py` (7 journey tests: idea intake, checkpoint/resume pipeline, mock generation + import lanes, timeline/subtitle/FFmpeg render/preview/review loop, paused-resume, rights gate) + `tests/test_studio_ui.py::test_studio_p2_workspace_markers`; full suite 216 passed with FFmpeg renders |
 | P3 — M5 QA/editorial integration | **Implemented on this branch (2026-12-17) under explicit owner authorization; awaiting owner review on PR #3** | `migrations/0007_qa_editorial.sql`; `src/avp/qa/` (checks, engine, reviews, revisions, approvals); `src/avp/service/routes_m5.py` + `schemas_m5.py`; Studio Review workspace rewrite; `tests/test_qa_editorial_m5.py` (12 tests over real FFmpeg renders); full suite 228 passed |
-| P4 — M6 distribution | Not started; separate authorization required | — |
+| P4 — M6 distribution (YouTube first) | **Implemented on this branch (2026-12-17) under the owner-authorized P4 assignment; awaiting owner review on PR #3; live publishing NOT yet verified (operator OAuth setup pending)** | `migrations/0008_distribution.sql`; `src/avp/distribution/` (base adapter boundary, credentials store, YouTube adapter, lifecycle service); `src/avp/service/routes_m6.py` + `schemas_m6.py`; Studio Distribution workspace; `tests/test_distribution_m6.py` (23 tests over real FFmpeg renders, mocked platform adapter); full suite 247 passed |
 | P5 — Second format and expansion | Not started | — |
 
 P1 runtime verification completed on 2026-12-16 in a clean Python 3.12.16 environment: the full suite (207 tests at that point) passed, the VS1 demonstration reproduced with byte-identical preview checksums, and an interactive browser smoke test covered production creation, filtering, detail navigation and error handling. Three defects found by that verification (A-07, A-08, A-09 — see `docs/TECHNICAL_AUDIT.md`) are fixed on the branch.
 
 P2 was then implemented on the same branch (2026-12-16): the production detail view became a tabbed workspace (Overview · Content · Creative assets · Assembly · Review) driving the real M1–M4 endpoints; a Creative library view manages characters, voice profiles, references, rights and provider lanes; the new-production dialog performs full M2 idea intake; and lifecycle actions (pipeline run/resume, generation request validate/execute/retry/import, timeline + subtitle assembly, FFmpeg render + previews, review approve/revision, paused-production resume) are wired to the canonical API with one new backend endpoint (`GET /assets/{id}/file`, read-only storage view). The journey is covered at the service boundary by `tests/test_studio_workspace.py`.
 
-P3 was implemented on the same branch (2026-12-17) under explicit owner authorization, following the `M5_RECOVERY_NOTICE.md` capability map without merging the recovered host: additive migration 0007 (qa_policies, trigger-immutable qa_reports, forward-only qa_findings, append-only editorial_reviews, revision_requests, render_approvals with trigger-protected evidence columns); a QA engine (`src/avp/qa/`) running 19 evidence-backed checks on the actual render bytes through the existing M4 primitives, plus the three M0 v2.2 additions the recovered archive lacked (per-scene AI-content disclosure assessment applying the content-conditional rule, provenance/watermark evidence recorded independently of disclosure, and an allowance report from the M1 ledger); editorial reviews bound to the exact render + checksum; a revision workflow that preserves the previous render and links to a DISTINCT resulting render; render-bound approvals carrying identity/checksum/policy/review context with automatic invalidation at the RenderRegistry success boundary and consumption-time checksum verification with tamper rejection; and the Studio Review workspace rewritten as the operator's QA/editorial workspace. The lifecycle Render → QA → Inspect → Identify findings → Request revision → Re-render → Reassess → Approve is covered end-to-end at the service boundary by `tests/test_qa_editorial_m5.py`; the full suite passes at 228 tests including FFmpeg renders. Notion projection and M6 distribution remain out of scope; PR #3 stays draft pending owner review.
+P3 was implemented on the same branch (2026-12-17) under explicit owner authorization, following the `M5_RECOVERY_NOTICE.md` capability map without merging the recovered host: additive migration 0007 (qa_policies, trigger-immutable qa_reports, forward-only qa_findings, append-only editorial_reviews, revision_requests, render_approvals with trigger-protected evidence columns); a QA engine (`src/avp/qa/`) running 19 evidence-backed checks on the actual render bytes through the existing M4 primitives, plus the three M0 v2.2 additions the recovered archive lacked (per-scene AI-content disclosure assessment applying the content-conditional rule, provenance/watermark evidence recorded independently of disclosure, and an allowance report from the M1 ledger); editorial reviews bound to the exact render + checksum; a revision workflow that preserves the previous render and links to a DISTINCT resulting render; render-bound approvals carrying identity/checksum/policy/review context with automatic invalidation at the RenderRegistry success boundary and consumption-time checksum verification with tamper rejection; and the Studio Review workspace rewritten as the operator's QA/editorial workspace. The lifecycle Render → QA → Inspect → Identify findings → Request revision → Re-render → Reassess → Approve is covered end-to-end at the service boundary by `tests/test_qa_editorial_m5.py`; the full suite passes at 228 tests including FFmpeg renders. Notion projection remains out of scope; PR #3 stays draft pending owner review.
+
+P4 was implemented on the same branch (2026-12-17) under the owner-authorized P4 assignment, extending the working product rather than rebuilding anything: the Studio gained a Distribution tab driving a lifecycle fully separate from the production workflow. An exact approved render is bound to a distribution job (render id + identity + checksum + approval id, binding columns trigger-immutable), YouTube metadata is validated against the official field limits and stored as append-only revisions, preflight re-verifies the approval through the P3 consumption-time checksum gate and records a PASSED/BLOCKED snapshot, the operator confirms the exact settings, and only then can an upload be explicitly initiated, executed through the official YouTube Data API v3 resumable protocol with progress persisted per attempt, publication tracking that keeps upload status and processing status distinct, duplicate-publication prevention (one live distribution per render/platform, completed metadata hash guard), retry semantics that resume interrupted sessions or reconcile unknown outcomes before any second upload, a local credential store outside the database (keyring with chmod-600 file fallback), and a manual export path that keeps the workflow useful without any Google credentials. Publishing failures and publication history live entirely on the distribution lifecycle; production job state is never touched. The full lifecycle is covered at the service boundary by `tests/test_distribution_m6.py` (23 tests, mocked platform adapter, no live upload has been executed); the full suite passes at 247 tests including FFmpeg renders. PR #3 stays draft pending owner review.
 
 ## 3. Ordered delivery plan
 
@@ -109,13 +111,13 @@ Deliver:
 
 Acceptance: the M5 recovery notice's eight integration invariants pass against a real M4 render; M1–M4 regression suite remains green.
 
-### P4 — M6 distribution (separate owner authorization required)
+### P4 — M6 distribution (implemented 2026-12-17; see §2 Delivery status)
 
 **Purpose:** safely move an approved render to YouTube.
 
-Potential scope: metadata/thumbnail, private-first upload, upload reconciliation, retry safety and publication-state tracking.
+Implemented scope: exact-render distribution packages bound to the P3 approval system; append-only metadata revisions with platform validation; preflight with blockers; explicit operator confirmation and upload initiation; official-API resumable uploads with progress, retry, resume and reconciliation; publication-state tracking (upload vs processing vs public access kept distinct); thumbnail attachment; duplicate-publication prevention; credential storage outside the database; a credential-free manual export path; and Studio integration in a Distribution tab.
 
-No public or scheduled publishing is implemented by this roadmap alone. M6 begins only after separate explicit owner authorization and its own validation gate.
+Not implemented (deliberately): second platforms (the adapter factory is the seam), scheduling beyond YouTube publishAt metadata, multi-account selection per upload, analytics, and any SaaS/multi-tenant infrastructure. Live publishing requires the operator's Google OAuth setup and an explicit private/unlisted test upload (`docs/setup/YOUTUBE_CREDENTIALS.md`).
 
 ### P5 — Second-format validation and evidence-led expansion
 
@@ -128,11 +130,11 @@ P0 Product direction contract
   → P1 Studio shell + dashboard
     → P2 M1–M4 connected production workspace
       → P3 M5 QA + editorial integration
-        → P4 M6 distribution (separate authorization)
+        → P4 M6 distribution (implemented; live verification pending operator OAuth setup)
           → P5 second-format validation + evidence-led expansion
 ```
 
-M1–M4 backend implementation is the foundation, not a reason to skip P1/P2. M5 is deliberately sequenced after the personal studio's core production journey is usable. M6 remains outside current authorization.
+M1–M4 backend implementation is the foundation, not a reason to skip P1/P2. M5 is deliberately sequenced after the personal studio's core production journey is usable. P4 was implemented under separate explicit owner authorization; second platforms remain outside current authorization.
 
 ## 5. Change control
 

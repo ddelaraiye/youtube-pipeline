@@ -11,7 +11,9 @@ pydantic-settings==2.13.1
 langgraph==1.2.24
 langgraph-checkpoint-sqlite==3.1.3
 python-multipart==0.0.24
+# P4 distribution: the live YouTube adapter uses the official Data API v3
+# REST endpoints over httpx (pinned, already verified in the test stack).
+httpx==0.28.1
 # dev/test
 pytest==9.0.2
-httpx==0.28.1
 pillow==11.3.0
