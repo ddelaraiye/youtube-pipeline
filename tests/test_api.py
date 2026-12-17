@@ -7,12 +7,14 @@ def test_health(client):
     assert r.status_code == 200
     body = r.json()
     assert body["status"] == "ok" and body["wal_mode"] is True
-    # M3 adds migration 0005 (creative layer) - list updated accordingly
+    # M3 adds migration 0005 (creative layer); P3 adds 0007; P4 adds 0008
+    # (distribution) - list extended accordingly, migrations stay additive
     assert body["schema_migrations"] == ["0001_core.sql", "0002_assets.sql",
                                          "0003_operations.sql",
                                          "0004_content_intelligence.sql",
                                          "0005_creative_layer.sql", "0006_media_rendering.sql",
-                                         "0007_qa_editorial.sql"]
+                                         "0007_qa_editorial.sql",
+                                         "0008_distribution.sql"]
     assert body["paid_ops_enabled"] is False
 
 

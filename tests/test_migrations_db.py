@@ -12,11 +12,13 @@ from avp.db import connect, migrate, migration_version
 
 def test_fresh_db_applies_all_migrations(settings, conn):
     versions = migration_version(conn)
-    # M4 adds 0006 (media rendering); P3 adds 0007 (QA/editorial/approval)
-    # - list extended accordingly, migrations stay additive
+    # M4 adds 0006 (media rendering); P3 adds 0007 (QA/editorial/approval);
+    # P4 adds 0008 (distribution) - list extended accordingly, migrations
+    # stay additive
     assert versions == ["0001_core.sql", "0002_assets.sql", "0003_operations.sql",
                         "0004_content_intelligence.sql", "0005_creative_layer.sql",
-                        "0006_media_rendering.sql", "0007_qa_editorial.sql"]
+                        "0006_media_rendering.sql", "0007_qa_editorial.sql",
+                        "0008_distribution.sql"]
     mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
     assert mode == "wal"  # DATA_MODEL §4: SQLite in WAL mode
     fks = conn.execute("PRAGMA foreign_keys").fetchone()[0]
