@@ -27,28 +27,41 @@ work without credentials).
    for the reset — the Studio classifies this as `QUOTA_EXCEEDED` and
    never auto-retries.
 
-## 3. Configure the OAuth consent screen
+## 3. Configure the Google Auth Platform app (consent screen)
 
-1. **APIs & Services → OAuth consent screen**: User type **External**
-   (personal Google accounts), app name, your email; add the scope
-   `https://www.googleapis.com/auth/youtube.upload` under **Scopes**, and
-   your own account under **Test users**. While in "Testing" status the
-   consent screen shows a warning to non-test-users — your own account as
-   a test user is fine for personal use.
-2. Verification is not required for personal use with yourself as a test
-   user.
+Console pages now live under **APIs & Services → Google Auth Platform**
+(Branding / Audience / Data access / Clients):
 
-## 4. Create the OAuth client (installed app)
+1. **Branding**: app name (e.g. "Personal Studio Publisher"), your user
+   support email and developer contact. No homepage or domain is needed
+   for personal use.
+2. **Audience**: User type **External**; add your own Google account as a
+   test user.
+3. **Data access**: add the scope
+   `https://www.googleapis.com/auth/youtube.upload`.
+4. Publishing status: the reliable choice for a single-operator studio is
+   **Publish app** (stay unverified). With sensitive scopes users then see
+   the "Google hasn't verified this app" warning at consent (continue via
+   **Advanced → Go to <app>**), but refresh tokens stay valid. If you
+   instead leave the app in **Testing** status, note that Google expires
+   refresh tokens **7 days after consent** for sensitive scopes, so the
+   account would need weekly reconnecting. Formal verification is never
+   required for personal use.
 
-1. **APIs & Services → Credentials → Create credentials → OAuth client
-   ID**, application type **Desktop app**.
-2. Download the JSON ("Download JSON") and store it somewhere private on
-   the host, e.g. `/secure/avp/client_secret.json`. This file is read at
-   use time — never commit it, never put it in the repository.
-3. Add the redirect URI for the Studio's callback. Google requires exact
-   matching, and loopback redirect URIs for desktop clients must use
-   `http://127.0.0.1` or `http://localhost` with a port. Register the
-   address the service actually runs on, default:
+## 4. Create the OAuth client (Web application)
+
+Use client type **Web application** — not Desktop. The Studio's callback
+is a fixed endpoint of the running FastAPI service and the token exchange
+is a standard confidential authorization-code exchange: exactly Google's
+web-application client profile. Desktop clients offer no "Authorized
+redirect URIs" field in the console at all, so the callback URI below
+cannot be registered on them.
+
+1. **Google Auth Platform → Clients → Create client**, application type
+   **Web application**.
+2. Under **Authorized redirect URIs** add EXACTLY (Google enforces exact
+   matching of scheme, case and trailing slash; `http://localhost` is the
+   documented exception to the HTTPS-only rule):
 
    ```
    http://localhost:8000/distribution/youtube/oauth/callback
@@ -56,6 +69,12 @@ work without credentials).
 
    If you run uvicorn on another port/host, register that exact origin and
    set `AVP_YOUTUBE_OAUTH_REDIRECT_URI` accordingly.
+3. Create the client, then **Download JSON** and store it somewhere
+   private on the host, e.g. `C:\avp\client_secret.json` (Windows) or
+   `/secure/avp/client_secret.json` (Linux/macOS). The download contains
+   a `"web": { ... }` section — the Studio's loader accepts both `web`
+   and `installed` shapes. This file is read at use time — never commit
+   it, never put it in the repository.
 
 ## 5. Point the service at the configuration
 
@@ -63,11 +82,17 @@ Set environment variables (e.g. in your private `.env` — `.env` is
 gitignored; see `.env.example` for all P4 variables):
 
 ```bash
-AVP_YOUTUBE_CLIENT_SECRETS_PATH=/secure/avp/client_secret.json
+AVP_YOUTUBE_CLIENT_SECRETS_PATH=C:\avp\client_secret.json   # Windows path; Linux/macOS e.g. /secure/avp/client_secret.json
 AVP_YOUTUBE_OAUTH_REDIRECT_URI=http://localhost:8000/distribution/youtube/oauth/callback
 AVP_CREDENTIALS_STORE=auto          # keyring when available, else chmod-600 file store
 AVP_DISTRIBUTION_CREDENTIALS_DIR=data/credentials
 ```
+
+On Windows, either keep the repo-root `.env` file (gitignored), set the
+values for the current PowerShell session with
+`$env:AVP_YOUTUBE_CLIENT_SECRETS_PATH = "C:\avp\client_secret.json"`, or
+persist them for all future terminals with
+`setx AVP_YOUTUBE_CLIENT_SECRETS_PATH "C:\avp\client_secret.json"`.
 
 Restart the service. The Studio Distribution tab now shows YouTube as
 configured and offers **Connect YouTube account**.
@@ -76,7 +101,9 @@ configured and offers **Connect YouTube account**.
 
 1. Open the Studio → production → **Distribution** tab → **Destination
    account** → **Connect YouTube account**. A Google consent page opens;
-   approve the `youtube.upload` grant for your channel.
+   if the app is published unverified, choose **Advanced → Go to <app
+   name> (unsafe)** first — this is your own project and you are its only
+   user. Approve the `youtube.upload` grant for your channel.
 2. Google redirects back to the Studio; the account appears as CONNECTED.
    Tokens (refresh/access) are stored **only** in the local credential
    store — never in the SQLite database, never in logs, never in API
@@ -126,3 +153,4 @@ The Distribution tab also supports a fully local workflow:
 | FAILED `QUOTA_EXCEEDED` | project upload quota exhausted | wait for the midnight PT reset; check console quotas |
 | FAILED `AUTH_EXPIRED` | refresh token rejected | reconnect the account |
 | FAILED `PLATFORM_REJECTED` | metadata/policy problem | correct the metadata, prepare a new distribution |
+| consent page shows `redirect_uri_mismatch` | the console redirect URI is not byte-identical to the configured one | make the **Authorized redirect URIs** entry exactly equal `AVP_YOUTUBE_OAUTH_REDIRECT_URI` (scheme, port, path, no trailing slash) |
