@@ -12,8 +12,13 @@ owns only what is genuinely platform-specific:
 
 The adapter NEVER touches SQLite: it receives plain paths and metadata and
 returns plain results or raises classified PlatformAdapterError subclasses.
-Adapters are registered below; unknown platforms are refused. No speculative
-adapters, no plugin framework.
+
+Extension seam: there is deliberately NO adapter registry or plugin framework
+(P4 directive §6 - no speculative adapters, no marketplace). The extension
+point is the adapter-factory callable injected into DistributionService;
+avp.distribution.service.default_adapter_factory resolves 'youtube' today.
+Adding another destination later means implementing DistributionAdapter and
+extending that one factory function.
 """
 from __future__ import annotations
 
@@ -53,8 +58,8 @@ def retry_semantics(error_code: str | None) -> str:
 class PlatformAdapterError(errors.AVPError):
     """A classified failure from a distribution platform adapter.
 
-    `error_code` is one of ERROR_CODES; `retryable` carries the retry
-    semantics; payloads never contain credentials."""
+    `error_code` is one of ERROR_CODES; `retry_semantics` carries the retry
+    classification; payloads never contain credentials."""
     code = "PLATFORM_ADAPTER_ERROR"
     status = 502
     message = "Distribution platform reported a classified failure"
@@ -141,7 +146,7 @@ class DistributionAdapter:
                      on_progress: Callable[[int], None] | None = None) -> dict:
         """Perform a resumable upload of the exact output bytes.
 
-        Returns {'video_id': ..., 'session_uri': None, 'response': {...}} on
+        Returns {'video_id': ..., 'session_uri': ..., 'response': {...}} on
         success. Progress is reported through on_progress(bytes_uploaded).
         Raises PlatformUploadInterrupted / PlatformOutcomeUnknown /
         PlatformAdapterError subclasses on classified failures."""
