@@ -137,7 +137,7 @@ class DistributionAdapter:
     def preflight(self, *, metadata: dict, output_path: Path,
                   account_id: str | None) -> dict:
         """Platform-side eligibility checks (credentials, account, quota
-        posture). Returns {'blockers': [...], 'warnings': [...]}"""
+        posture). Returns {'blockers': [...], 'warnings': [...]}."""
         raise NotImplementedError
 
     # -- upload -------------------------------------------------------------------
