@@ -10,16 +10,16 @@ controlling specifications and the verification evidence — not a rebuild.
 | Area | Path | Status |
 |---|---|---|
 | **M4 — canonical application (M1–M4 cumulative)** | `src/avp/`, `migrations/`, `tests/`, `scripts/` | Canonical. Migrations 0001–0006; 202/202 tests reproduced 2026-12-14 |
-| M5 — QA & approval capability/reference implementation | Recovered in Library; see `docs/source-record/M5_RECOVERY_NOTICE.md` | Reference only; **NOT integrated** with M4 |
+| M5 — QA & approval capabilities | **Integrated into M4 on branch `product/personal-studio-v1` (P3)**: `migrations/0007_qa_editorial.sql`, `src/avp/qa/`, `src/avp/service/routes_m5.py`, Studio Review workspace | Capabilities adapted to M4 contracts per YTP-D01; the recovered M5 host/`app/` layout remains un-merged (see `docs/source-record/M5_RECOVERY_NOTICE.md`) |
 | M0 v2.2 — controlling specification | `docs/architecture/`, `docs/milestones/`, `docs/verification/` | Controlling architecture, data model, state machine, provider contracts |
 | Owner-approved decision YTP-D01 | `docs/decisions/DECISION_RECORD_YTP-D01.md` | M4 stays canonical; M5 capabilities integrate INTO M4 |
 | Conversation records (decision provenance) | `docs/source-record/CONVERSATION_RECORD_*.md/.txt` | Original exports; unmodified |
 
 **Approved architectural decision (YTP-D01):** M4 remains the canonical
-application. M5 becomes a capability/reference implementation whose useful
-QA and approval capabilities will be integrated into M4. M5's reconstructed
-host (`app/` layout) must NOT be merged into M4. Integration is planned but
-not started. M6 publishing is out of scope.
+application. M5 QA/review/revision/approval capabilities are integrated INTO
+M4 (P3, 2026-12-17: migration 0007, `src/avp/qa/`, Studio Review workspace).
+M5's reconstructed host (`app/` layout) remains un-merged. M6 publishing is
+out of scope.
 
 ## Architecture in one paragraph
 
@@ -43,7 +43,7 @@ pip install -r requirements.txt                  # pinned versions; PyPI require
 pip install -e .                                 # Pillow test dependency is included in requirements.txt
 python -m avp.bootstrap                          # init DB + storage + default allowance
 uvicorn avp.service.main:create_app --factory --port 8000   # Studio: /studio/ · API: /docs · health: /health
-pytest                                           # 216 passed on this branch (59 M1 + 43 M2 + 49 M3 + 51 M4 + 4 studio shell + 1 cross-thread + 1 asset-file + 7 P2 workspace + 1 P2 marker)
+pytest                                           # 228 passed on this branch (59 M1 + 43 M2 + 49 M3 + 51 M4 + 4 studio shell + 1 cross-thread + 1 asset-file + 7 P2 workspace + 1 P2 marker + 12 P3 QA/editorial/approval)
 python scripts/demo_vs1_render.py                # writes VS1_* artifacts (see assets/vs1/README.md)
 python scripts/demo_recovery.py                  # M1 recovery demo
 python scripts/demo_content_pipeline.py          # M2 pipeline demo
