@@ -46,6 +46,14 @@ only the QA/review/revision/approval capabilities to M4's existing
 registries and additive migration sequence. The 20/20 demo and 71/71
 module-wise tests were reproduced; a single-process 71-test run did not
 complete in this environment.
+**Resolution (P3, 2026-12-17, branch `product/personal-studio-v1`):** the
+capability adaptation was implemented under explicit owner authorization
+— `migrations/0007_qa_editorial.sql` + `src/avp/qa/` +
+`src/avp/service/routes_m5.py` + Studio Review workspace, proven by
+`tests/test_qa_editorial_m5.py` against real M4 renders (full suite 228
+passed). The reconstructed host remains un-merged; A-03's schema
+incompatibility finding stands as the reason the capabilities were
+re-implemented on M4 contracts rather than imported.
 
 **A-04 — VS1 binary evidence not committed.** The establishment sandbox has
 no git CLI credentials; GitHub writes go through a text-only API channel
