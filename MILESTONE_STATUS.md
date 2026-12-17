@@ -15,8 +15,8 @@ only and do not claim historical dates.
 | M2 | Content intelligence: ideas, profiles, versioned scripts, scene breakdown, routes, gated manifests | **Complete** — 43 M2 tests; re-verified in suite | `CHANGELOG.md` [2.0.0]; `M2_REPORT.md`; suite run | None open |
 | M3 | Characters & creative providers: character registry/versioning, references, voice profiles, generation-request lifecycle, rights/provenance | **Complete** — 49 M3 tests; re-verified in suite | `CHANGELOG.md` [3.0.0]; `M3_REPORT.md`; suite run | None open |
 | M4 | Media engineering & rendering: FFprobe inspection, timelines, audio mix, subtitles, FFmpeg render, render versioning, invalidation, previews | **Complete** — 51 M4 tests; suite reproduced 2026-12-14; **VS1 demo re-executed** producing a real playable animatic (1280×720@12fps, 60 s, H.264/AAC) with byte-identical previews | `M4_REPORT.md`; `scripts/demo_vs1_render.py`; `assets/vs1/README.md`; VERIFICATION_REPORT V-04/V-05 | A-01 corrected on the product branch and clean-install verified 2026-12-16 (fresh Python 3.12.16 venv, documented dependencies only, full suite passed, VS1 reproduced with byte-identical previews) |
-| M5 | QA, editorial review, revision, approval (capability/reference implementation per YTP-D01) | **Capabilities integrated into M4 on branch `product/personal-studio-v1` (P3, 2026-12-17); archive itself still un-copied** | Recovered `M5_video_platform_source.zip` remains the capability reference (20/20 demo steps, 71/71 module-wise tests recorded in `M5_RECOVERY_NOTICE.md`). P3 implements the capability map: `migrations/0007_qa_editorial.sql`, `src/avp/qa/` (checks/engine/reviews/revisions/approvals), `src/avp/service/routes_m5.py`, Studio Review workspace, `tests/test_qa_editorial_m5.py` (12 tests over real FFmpeg renders); full suite 228 passed | Recovered M5 host, migrations and repositories deliberately NOT merged (YTP-D01). Notion projection out of scope (recovered adapter was a mock-backed stub). M6 publishing remains the next gate |
-| M6 | YouTube distribution | **Not started** | No source, no records | Explicitly out of scope until directed; YTP-D01 excludes it from the integration task |
+| M5 | QA, editorial review, revision, approval (capability/reference implementation per YTP-D01) | **Capabilities integrated into M4 on branch `product/personal-studio-v1` (P3, 2026-12-17); archive itself still un-copied** | Recovered `M5_video_platform_source.zip` remains the capability reference (20/20 demo steps, 71/71 module-wise tests recorded in `M5_RECOVERY_NOTICE.md`). P3 implements the capability map: `migrations/0007_qa_editorial.sql`, `src/avp/qa/` (checks/engine/reviews/revisions/approvals), `src/avp/service/routes_m5.py`, Studio Review workspace, `tests/test_qa_editorial_m5.py` (12 tests over real FFmpeg renders) | Recovered M5 host, migrations and repositories deliberately NOT merged (YTP-D01). Notion projection out of scope (recovered adapter was a mock-backed stub). P4 (M6 distribution) is now implemented separately on the same branch |
+| M6 | YouTube distribution | **Implemented on branch `product/personal-studio-v1` (P4, 2026-12-17, owner-authorized); live publishing requires operator-supplied OAuth credentials and is NOT yet verified against a real account** | `migrations/0008_distribution.sql` (additive: distribution_accounts / distribution_jobs / distribution_metadata_revisions / distribution_upload_attempts, append-only evidence + active-job uniqueness), `src/avp/distribution/` (adapter boundary, credential store, YouTube adapter over the official Data API v3 resumable protocol, lifecycle service), `src/avp/service/routes_m6.py`, Studio Distribution workspace, `tests/test_distribution_m6.py` (23 tests over real FFmpeg renders with a mocked platform adapter); full suite 247 passed (224 of those reproduced in the dev sandbox) | Google Cloud OAuth configuration is the operator's task (`docs/setup/YOUTUBE_CREDENTIALS.md`); no live upload has been executed — honesty boundary: mocked-platform tests only. Scheduling (publishAt flows through metadata), multi-account selection per upload and second platforms are future work |
 | M7 | Reliability, cost management, analytics, expansion | **Not started** | No source, no records | — |
 
 Product phases (`docs/product/PRODUCT_ROADMAP.md`, outside the M0–M7 map):
@@ -39,8 +39,21 @@ checksum verification, all inside the canonical M4 application (migration
 0007 additive; no second database or host). The full suite passes at 228
 tests including FFmpeg renders; the Studio Review workspace drives the
 complete Render → QA → Inspect → Revise → Re-render → Reassess → Approve
-lifecycle. None of the phases is merged; all await owner review on PR #3.
-P4 (M6 distribution) remains out of scope and authorization-gated.
+lifecycle. **P4 (M6) YouTube distribution was implemented on the same
+branch on 2026-12-17** under the owner-authorized P4 assignment: a
+distribution lifecycle fully separate from the production workflow
+(prepare → metadata revisions → preflight → operator confirmation →
+explicit upload initiation → publication tracking), gated on exact approved
+renders via the P3 consumption-time verification, an adapter boundary with
+YouTube as the first implementation (official Data API v3, OAuth
+youtube.upload scope, resumable uploads, processing-status tracking), a
+local credential store outside the database (keyring with chmod-600 file
+fallback), duplicate-publication prevention, retry/reconcile semantics for
+interrupted and unknown-outcome uploads, and a manual export path that
+works without any credentials. The full suite passes at 247 tests (23 new
+P4 tests over real renders with a mocked platform adapter; no live
+publishing has been executed). None of the phases is merged; all await
+owner review on PR #3.
 
 ## Recorded completion dates (from evidence)
 
